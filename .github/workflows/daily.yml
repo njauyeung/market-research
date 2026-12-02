@@ -72,10 +72,15 @@ jobs:
         run: |
           git config user.name "market-research-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports
+          git add reports .claude/tools/company_reference_cache.csv
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -m "Daily report $(TZ=America/Toronto date +%F)"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          # other files the run touched are left out; --autostash keeps them from blocking the rebase
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash && git push; then exit 0; fi
+            sleep $((i * 10))
+          done
+          echo "::error::could not push the daily report"; exit 1
 
       - if: always() && steps.guard.outputs.run == 'true'
         uses: actions/upload-pages-artifact@v3

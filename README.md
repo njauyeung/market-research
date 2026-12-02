@@ -27,10 +27,12 @@ The data pipeline, screeners and dashboard behind my financial research. GitHub 
 
 | Job | When (Toronto time) | What it does | Time limit |
 |---|---|---|---|
-| Daily | Weekdays 6:30 pm | Updates prices (about 7,900 tickers), economic and alternative data; tests the multi-symbol quote; runs the screeners; builds the dashboard; publishes the site and commits that day to `reports/` | 75 min for the update, about 2 h for the whole job |
-| Options | Tue–Sat 1:00 am | Saves a full options-chain snapshot (every expiration) for about 3,600 tickers | 110 min |
+| Options | Tue–Sat 12:00 am | Saves a full options-chain snapshot (every expiration) for about 3,600 tickers | 110 min |
+| Daily | Tue–Sat 2:00 am | Updates prices (about 7,900 tickers), economic and alternative data through the previous close; tests the multi-symbol quote; runs the screeners; builds the dashboard; publishes the site and commits that day to `reports/` | 150 min for the update, 4 h for the whole job |
 
-Each job has a time limit. When it runs out, the remaining series are skipped, without being marked as errors, and run first the next time, because series always run stalest-first. Both workflows can also be started by hand from the **Actions** tab ("Run workflow").
+Each series is fetched from its last stored date up to today, so if a run is missed the next one catches up. Options runs first so the IV screeners use that night's snapshot. SEC fundamentals and insider filings are currently off.
+
+Each job has a time limit. When it runs out, the remaining series are skipped, without being marked as errors, and run first the next time, because series always run stalest-first (the dashboard's market symbols always go first). The last 20 minutes of the daily budget are kept for the economic sources, which run after Yahoo. Both workflows can also be started by hand from the **Actions** tab ("Run workflow").
 
 ## How it works
 

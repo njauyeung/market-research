@@ -1,0 +1,43 @@
+# ── Secrets ──────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+.claude/.env
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+
+# ── Data (lives outside git; see data/README in README.md) ──────────────
+# Everything under 02. Inputs is pipeline data except the config workbook.
+# NOTE: 0. Metadata/api_key_manager.json uses the real API keys as its JSON
+# keys, so it must never be committed.
+02. Inputs/*
+!02. Inputs/inputs.xlsx
+
+# Generated outputs and research workspace folders
+02. Outputs/
+00. Market Context/
+00. My Research/
+01. Archive/
+04. Strategies/
+.claude/memory/
+.claude/00. Intermediate/
+.claude/tools/02. Outputs/
+
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ── Temp files written by JSONIOManager / DataStorage ───────────────────
+*.readcopy
+*.tmp
+*.csvtmp
+*.bak*
+
+# ── OS / editor ──────────────────────────────────────────────────────────
+.DS_Store
+~$*.xlsx
+.vscode/
+.idea/

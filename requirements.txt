@@ -1,0 +1,29 @@
+# Data
+pandas
+numpy
+openpyxl
+requests
+python-dotenv
+
+# Data sources
+yfinance
+fredapi
+beautifulsoup4
+lxml            # XML parser used by BeautifulSoup for SEC filings
+google-genai
+protobuf
+# ibapi: install the official TWS API from Interactive Brokers for live trading.
+# The PyPI "ibapi" package is an old release; it is enough for imports to work.
+ibapi
+
+# Reports and visualization
+matplotlib
+plotly
+kaleido
+reportlab
+python-docx
+pypandoc
+
+# Streamlit app (a100_streamlit.py)
+streamlit
+streamlit-option-menu

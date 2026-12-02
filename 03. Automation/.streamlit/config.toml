@@ -1,0 +1,10 @@
+[server]
+# [FIX 4] headless = true — the auto-launch block already opens the browser via
+# _open_browser(). With headless = false Streamlit also opens a browser tab,
+# causing duplicate tabs and a race condition on slow starts.
+headless = true
+address = "127.0.0.1"
+port = 8501
+
+[browser]
+gatherUsageStats = false

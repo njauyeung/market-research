@@ -1,0 +1,219 @@
+{
+ "generated": "2026-12-02T21:05:38+00:00",
+ "stale_dashboard_symbols": [],
+ "sources": {
+  "bls": {
+   "series": 4214,
+   "stale": 4214,
+   "never": 0,
+   "examples": [
+    "CUSR0000SA0 (2026-10-01)",
+    "CUSR0000SA0E (2026-10-01)",
+    "CUSR0000SA0L1 (2026-10-01)",
+    "CUSR0000SA0L12 (2026-10-01)",
+    "CUSR0000SA0L12E (2026-10-01)",
+    "CUSR0000SA0L12E4 (2026-10-01)",
+    "CUSR0000SA0L1E (2026-10-01)",
+    "CUSR0000SA0L2 (2026-10-01)"
+   ],
+   "pct_stale": 100.0
+  },
+  "cftc": {
+   "series": 12,
+   "stale": 1,
+   "never": 0,
+   "examples": [
+    "cot_sp500_emini (2026-11-03)"
+   ],
+   "pct_stale": 8.3
+  },
+  "cnbc": {
+   "series": 1,
+   "stale": 0,
+   "never": 0,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "fred": {
+   "series": 82,
+   "stale": 52,
+   "never": 0,
+   "examples": [
+    "A006RE1Q156NBEA (2026-07-01)",
+    "A019RE1Q156NBEA (2026-07-01)",
+    "A822RE1Q156NBEA (2026-07-01)",
+    "AMTMNO (2026-09-01)",
+    "CCSA (2026-11-14)",
+    "CEU0600000001 (2026-10-01)",
+    "CEU0800000001 (2026-10-01)",
+    "CEU1000000001 (2026-10-01)"
+   ],
+   "pct_stale": 63.4
+  },
+  "options_chain": {
+   "series": 3584,
+   "stale": 972,
+   "never": 0,
+   "examples": [
+    "ACA (2026-10-30)",
+    "ACH (2026-11-13)",
+    "ACLX (2026-05-20)",
+    "ACVA (2026-10-26)",
+    "AMWD (2026-06-04)",
+    "ANY (2026-09-17)",
+    "APLS (2026-04-26)",
+    "ARBK (2026-07-16)"
+   ],
+   "pct_stale": 27.1
+  },
+  "polymarket": {
+   "series": 13,
+   "stale": 2,
+   "never": 0,
+   "examples": [
+    "Bitcoin (2026-07-31)",
+    "Israel (2026-04-15)"
+   ],
+   "pct_stale": 15.4
+  },
+  "sec": {
+   "series": 5839,
+   "stale": 1274,
+   "never": 0,
+   "examples": [
+    "AACG (2026-06-15)",
+    "AAM (2025-11-07)",
+    "AATC (2022-11-16)",
+    "ABEV (2026-03-03)",
+    "ABIT (2026-05-14)",
+    "ABLZF (2024-02-23)",
+    "ACB (2025-06-18)",
+    "ACIU (2026-03-13)"
+   ],
+   "pct_stale": 21.8
+  },
+  "sec_insider": {
+   "series": 751,
+   "stale": 751,
+   "never": 0,
+   "examples": [
+    "A (1970-01-01)",
+    "AA (1970-01-01)",
+    "AACG (1970-01-01)",
+    "AAL (1970-01-01)",
+    "AAME (1970-01-01)",
+    "AAMI (1970-01-01)",
+    "ALL-PI (1970-01-01)",
+    "AMD (1970-01-01)"
+   ],
+   "pct_stale": 100.0
+  },
+  "usas": {
+   "series": 21,
+   "stale": 0,
+   "never": 21,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "usas_awards": {
+   "series": 12,
+   "stale": 12,
+   "never": 0,
+   "examples": [
+    "usas_awards_all (2026-05-02)",
+    "usas_awards_contracts_all (2026-05-02)",
+    "usas_awards_contracts_dhs (2026-05-01)",
+    "usas_awards_contracts_dod (2026-05-01)",
+    "usas_awards_contracts_doe (2026-05-01)",
+    "usas_awards_contracts_gsa (2026-05-02)",
+    "usas_awards_contracts_hhs (2026-05-01)",
+    "usas_awards_contracts_nasa (2026-05-01)"
+   ],
+   "pct_stale": 100.0
+  },
+  "yahoo": {
+   "series": 7946,
+   "stale": 883,
+   "never": 0,
+   "examples": [
+    "AAM (2026-02-04)",
+    "AATRL (2026-01-05)",
+    "ABQQ (2026-02-27)",
+    "ACA (2026-10-22)",
+    "ACH (2026-11-23)",
+    "ACLX (2026-04-29)",
+    "ACVA (2026-10-16)",
+    "ADAD (2026-06-22)"
+   ],
+   "pct_stale": 11.1
+  }
+ },
+ "recent_runs": [
+  {
+   "run_id": "20261202T205954Z-daily-1866b0",
+   "job": "daily",
+   "started_at": "2026-12-02T20:59:54.614",
+   "finished_at": "2026-12-02T21:05:33.595",
+   "status": "ok",
+   "series_attempted": 0,
+   "series_skipped_budget": 0,
+   "rows_added": 0,
+   "details": "{\"timings\": {\"screeners\": 312.9, \"dashboard\": 13.6, \"research_data\": 7.6}, \"rate_limits\": [], \"errors\": []}"
+  },
+  {
+   "run_id": "20261202T205241Z-daily-61c59d",
+   "job": "daily",
+   "started_at": "2026-12-02T20:52:41.519",
+   "finished_at": "2026-12-02T20:57:43.474",
+   "status": "ok",
+   "series_attempted": 0,
+   "series_skipped_budget": 0,
+   "rows_added": 0,
+   "details": "{\"timings\": {\"screeners\": 279.1, \"dashboard\": 10.9, \"research_data\": 7.0}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 6, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
+  },
+  {
+   "run_id": "20261202T204452Z-daily-f1a8d7",
+   "job": "daily",
+   "started_at": "2026-12-02T20:44:52.537",
+   "finished_at": "2026-12-02T20:50:29.467",
+   "status": "ok",
+   "series_attempted": 0,
+   "series_skipped_budget": 0,
+   "rows_added": 0,
+   "details": "{\"timings\": {\"screeners\": 314.2, \"dashboard\": 11.9, \"research_data\": 7.3}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 6, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
+  },
+  {
+   "run_id": "20261202T200331Z-daily-c7d2ae",
+   "job": "daily",
+   "started_at": "2026-12-02T20:03:31.242",
+   "finished_at": "2026-12-02T20:43:27.924",
+   "status": "ok",
+   "series_attempted": 8962,
+   "series_skipped_budget": 0,
+   "rows_added": 1341420,
+   "details": "{\"timings\": {\"update\": 2046.1, \"quote_test\": 25.1, \"screeners\": 302.0, \"dashboard\": 13.7}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 7737, \"throttled\": 6808, \"wait_seconds\": 8836.5, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 11.4, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 78, \"throttled\": 76, \"wait_seconds\": 911.8, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cftc\", \"requests\": 12, \"throttled\": 9, \"wait_seconds\": 12.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cnbc\", \"requests\": 1, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 148, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
+  },
+  {
+   "run_id": "20261202T172751Z-options-2a9ef2",
+   "job": "options",
+   "started_at": "2026-12-02T17:27:51.375",
+   "finished_at": "2026-12-02T19:18:36.853",
+   "status": "ok",
+   "series_attempted": 2785,
+   "series_skipped_budget": 799,
+   "rows_added": 628304,
+   "details": "{\"timings\": {\"update\": 6638.6}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 19655, \"throttled\": 19127, \"wait_seconds\": 202362.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
+  },
+  {
+   "run_id": "20261202T160328Z-daily-bc68e5",
+   "job": "daily",
+   "started_at": "2026-12-02T16:03:28.453",
+   "finished_at": "2026-12-02T17:26:47.792",
+   "status": "ok",
+   "series_attempted": 6634,
+   "series_skipped_budget": 6716,
+   "rows_added": 82480,
+   "details": "{\"timings\": {\"update\": 4568.9, \"quote_test\": 38.2, \"screeners\": 368.3, \"dashboard\": 16.6}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 13222, \"throttled\": 12268, \"wait_seconds\": 28163.7, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
+  }
+ ]
+}

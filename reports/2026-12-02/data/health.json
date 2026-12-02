@@ -1,22 +1,22 @@
 {
- "generated": "2026-12-02T21:05:38+00:00",
+ "generated": "2026-12-02T21:17:53+00:00",
  "stale_dashboard_symbols": [],
  "sources": {
   "bls": {
    "series": 4214,
-   "stale": 4214,
+   "stale": 1184,
    "never": 0,
    "examples": [
-    "CUSR0000SA0 (2026-10-01)",
-    "CUSR0000SA0E (2026-10-01)",
-    "CUSR0000SA0L1 (2026-10-01)",
-    "CUSR0000SA0L12 (2026-10-01)",
-    "CUSR0000SA0L12E (2026-10-01)",
-    "CUSR0000SA0L12E4 (2026-10-01)",
-    "CUSR0000SA0L1E (2026-10-01)",
-    "CUSR0000SA0L2 (2026-10-01)"
+    "CUSR0000SEGD01 (2024-09-01)",
+    "CUSR0000SS4501A (2022-03-01)",
+    "CUSR0000SS45031 (2000-05-01)",
+    "CUSR0000SS53022 (2019-12-01)",
+    "CUSR0000SS5702 (2026-09-01)",
+    "CUSR0000SSFV031A (2026-09-01)",
+    "CUUR0000SEGD01 (2024-09-01)",
+    "CUUR0000SEHP (2024-10-01)"
    ],
-   "pct_stale": 100.0
+   "pct_stale": 28.1
   },
   "cftc": {
    "series": 12,
@@ -36,19 +36,19 @@
   },
   "fred": {
    "series": 82,
-   "stale": 52,
+   "stale": 13,
    "never": 0,
    "examples": [
-    "A006RE1Q156NBEA (2026-07-01)",
-    "A019RE1Q156NBEA (2026-07-01)",
-    "A822RE1Q156NBEA (2026-07-01)",
     "AMTMNO (2026-09-01)",
     "CCSA (2026-11-14)",
-    "CEU0600000001 (2026-10-01)",
-    "CEU0800000001 (2026-10-01)",
-    "CEU1000000001 (2026-10-01)"
+    "COMREPUSQ159N (2026-04-01)",
+    "DPCERE1Q156NBEA (2026-07-01)",
+    "FEDTARMD (2026-01-01)",
+    "FEDTARRH (2026-01-01)",
+    "FEDTARRL (2026-01-01)",
+    "GFDEBTN (2026-04-01)"
    ],
-   "pct_stale": 63.4
+   "pct_stale": 15.9
   },
   "options_chain": {
    "series": 3584,
@@ -78,19 +78,19 @@
   },
   "sec": {
    "series": 5839,
-   "stale": 1274,
+   "stale": 1098,
    "never": 0,
    "examples": [
-    "AACG (2026-06-15)",
     "AAM (2025-11-07)",
     "AATC (2022-11-16)",
     "ABEV (2026-03-03)",
     "ABIT (2026-05-14)",
     "ABLZF (2024-02-23)",
     "ACB (2025-06-18)",
-    "ACIU (2026-03-13)"
+    "ACIU (2026-03-13)",
+    "ACLX (2026-02-26)"
    ],
-   "pct_stale": 21.8
+   "pct_stale": 18.8
   },
   "sec_insider": {
    "series": 751,
@@ -150,6 +150,17 @@
  },
  "recent_runs": [
   {
+   "run_id": "20261202T210754Z-daily-271469",
+   "job": "daily",
+   "started_at": "2026-12-02T21:07:54.900",
+   "finished_at": "2026-12-02T21:17:46.707",
+   "status": "ok",
+   "series_attempted": 0,
+   "series_skipped_budget": 0,
+   "rows_added": 0,
+   "details": "{\"timings\": {\"screeners\": 557.9, \"dashboard\": 17.1, \"research_data\": 12.4}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 6, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
+  },
+  {
    "run_id": "20261202T205954Z-daily-1866b0",
    "job": "daily",
    "started_at": "2026-12-02T20:59:54.614",
@@ -203,17 +214,6 @@
    "series_skipped_budget": 799,
    "rows_added": 628304,
    "details": "{\"timings\": {\"update\": 6638.6}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 19655, \"throttled\": 19127, \"wait_seconds\": 202362.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
-  },
-  {
-   "run_id": "20261202T160328Z-daily-bc68e5",
-   "job": "daily",
-   "started_at": "2026-12-02T16:03:28.453",
-   "finished_at": "2026-12-02T17:26:47.792",
-   "status": "ok",
-   "series_attempted": 6634,
-   "series_skipped_budget": 6716,
-   "rows_added": 82480,
-   "details": "{\"timings\": {\"update\": 4568.9, \"quote_test\": 38.2, \"screeners\": 368.3, \"dashboard\": 16.6}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 13222, \"throttled\": 12268, \"wait_seconds\": 28163.7, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
   }
  ]
 }

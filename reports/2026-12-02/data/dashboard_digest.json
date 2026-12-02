@@ -595,6 +595,11 @@
      "title": "Atr Screener (25 names)",
      "tiles": [],
      "table_rows": 25
+    },
+    {
+     "title": "High Iv Range Bound (2 names)",
+     "tiles": [],
+     "table_rows": 2
     }
    ]
   }

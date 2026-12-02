@@ -1,14 +1,23 @@
 {
-  "run_id": "20261202T205954Z-daily-1866b0",
+  "run_id": "20261202T210754Z-daily-271469",
   "status": "ok",
-  "minutes": 5.6,
+  "minutes": 9.9,
   "series_attempted": 0,
   "series_skipped_budget": 0,
   "rows_added": 0,
   "timings_s": {
-    "screeners": 312.9,
-    "dashboard": 13.6,
-    "research_data": 7.6
+    "screeners": 557.9,
+    "dashboard": 17.1,
+    "research_data": 12.4
   },
-  "rate_limits": []
+  "rate_limits": [
+    {
+      "service": "yahoo",
+      "requests": 6,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    }
+  ]
 }

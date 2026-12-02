@@ -419,14 +419,143 @@
   {
    "key": "iv_atr",
    "title": "High IV, Range-Bound (IV/ATR)",
+   "nav_label": "HIGH IV ATR",
+   "criteria": "Median ATM implied volatility across future expirations (\u22646mo out) > 100%, price \u2265 $5 over the last 15 sessions, 50-day average volume \u2265 500,000, range-bound (range_bound_3x = True) only. Ranked by IV% descending; capped to the top 10. Must have closed above $10 every session in the trailing 30 sessions, latest-session volume >= 1,000,000 shares, not an ETF, and not delisted/gone private (bars data must be current within 10 days).",
+   "source_file": "2026-12-02_iv_atr_screener.csv",
+   "candidates": 2,
    "rows": [],
-   "note": "source file missing"
+   "note": "no names passed the floors today"
   },
   {
    "key": "iv_high",
    "title": "High Implied Volatility (>80%)",
-   "rows": [],
-   "note": "source file missing"
+   "nav_label": "HIGH IV",
+   "criteria": "Median ATM implied volatility across future expirations (\u22646mo out) > 80%, price \u2265 $5 over the last 15 sessions, 50-day average volume \u2265 500,000. Ranked by IV% descending; capped to the top 10. Must have closed above $10 every session in the trailing 30 sessions, latest-session volume >= 1,000,000 shares, not an ETF, and not delisted/gone private (bars data must be current within 10 days).",
+   "source_file": "2026-12-02_iv_high_screener.csv",
+   "candidates": 127,
+   "rows": [
+    {
+     "Ticker": "AXTI",
+     "Price": 37.08,
+     "IV %": 110.83,
+     "DaysExp": 2,
+     "Volume": 10319208,
+     "company": "AXT, Inc.",
+     "sector": "Technology",
+     "industry": "Semiconductors",
+     "rank": 1,
+     "write_up": true
+    },
+    {
+     "Ticker": "AAOI",
+     "Price": 41.65,
+     "IV %": 109.38,
+     "DaysExp": 2,
+     "Volume": 12550030,
+     "company": "Applied Optoelectronics, Inc.",
+     "sector": "Technology",
+     "industry": "Communication Equipment",
+     "rank": 2,
+     "write_up": true
+    },
+    {
+     "Ticker": "GLXY",
+     "Price": 12.64,
+     "IV %": 106.06,
+     "DaysExp": 2,
+     "Volume": 8036227,
+     "company": "Galaxy Digital",
+     "sector": "Financial Services",
+     "industry": "Capital Markets",
+     "rank": 3,
+     "write_up": true
+    },
+    {
+     "Ticker": "ASTS",
+     "Price": 29.62,
+     "IV %": 103.17,
+     "DaysExp": 2,
+     "Volume": 17703275,
+     "company": "AST SpaceMobile, Inc.",
+     "sector": "Technology",
+     "industry": "Communication Equipment",
+     "rank": 4,
+     "write_up": true
+    },
+    {
+     "Ticker": "APLD",
+     "Price": 15.23,
+     "IV %": 98.95,
+     "DaysExp": 2,
+     "Volume": 26751425,
+     "company": "Applied Digital Corporation",
+     "sector": "Technology",
+     "industry": "Software\u2014Application",
+     "rank": 5,
+     "write_up": true
+    },
+    {
+     "Ticker": "GDS",
+     "Price": 13.1,
+     "IV %": 93.55,
+     "DaysExp": 16,
+     "Volume": 3318362,
+     "company": "GDS Holdings Ltd",
+     "sector": "Technology",
+     "industry": "Information Technology Services",
+     "rank": 6,
+     "write_up": false
+    },
+    {
+     "Ticker": "TNGX",
+     "Price": 26.23,
+     "IV %": 90.38,
+     "DaysExp": 16,
+     "Volume": 3615807,
+     "company": "Tango Therapeutics Inc",
+     "sector": "Health Care",
+     "industry": "Biotechnology",
+     "rank": 7,
+     "write_up": false
+    },
+    {
+     "Ticker": "CRDO",
+     "Price": 109.12,
+     "IV %": 90.03,
+     "DaysExp": 2,
+     "Volume": 8612730,
+     "company": "Credo Technology Group Holding Ltd",
+     "sector": "Technology",
+     "industry": "Semiconductors",
+     "rank": 8,
+     "write_up": false
+    },
+    {
+     "Ticker": "ERAS",
+     "Price": 17.47,
+     "IV %": 89.94,
+     "DaysExp": 16,
+     "Volume": 5495977,
+     "company": "Erasca, Inc.",
+     "sector": "Healthcare",
+     "industry": "Biotechnology",
+     "rank": 9,
+     "write_up": false
+    },
+    {
+     "Ticker": "BE",
+     "Price": 222.62,
+     "IV %": 86.55,
+     "DaysExp": 2,
+     "Volume": 16910622,
+     "company": "Bloom Energy Corporation",
+     "sector": "Industrials",
+     "industry": "Electrical Equipment & Parts",
+     "rank": 10,
+     "write_up": false
+    }
+   ],
+   "note": null
   }
  ]
 }

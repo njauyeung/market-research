@@ -1,0 +1,109 @@
+"""Paths, datasets, rate limits and job definitions for the cloud runtime."""
+import os
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+AUTOMATION_DIR = REPO_ROOT / '03. Automation'
+TOOLS_DIR = REPO_ROOT / '.claude' / 'tools'
+INPUTS_DIR = REPO_ROOT / '02. Inputs'
+OUTPUTS_DIR = REPO_ROOT / '02. Outputs'
+METADATA_DIR = INPUTS_DIR / '0. Metadata'
+REGISTRY_JSON = METADATA_DIR / 'series_registry.json'
+KEY_TRACKER_JSON = METADATA_DIR / 'api_key_manager.json'
+
+SCREENERS_DIR = OUTPUTS_DIR / 'A. Screeners'
+DASHBOARD_DIR = OUTPUTS_DIR / 'D. Dashboard'
+REPORTS_DIR = REPO_ROOT / 'reports'          # committed daily history
+SITE_DIR = REPO_ROOT / 'site'                # built GitHub Pages site (not committed)
+
+# Where the data lives. With MOTHERDUCK_TOKEN set the remote is MotherDuck,
+# otherwise a local DuckDB file (handy for running on the Mac).
+MOTHERDUCK_DB = os.environ.get('MOTHERDUCK_DB', 'market_research')
+LOCAL_DB = Path(os.environ.get('LOCAL_DB', REPO_ROOT / 'data' / 'market_research.duckdb'))
+WORK_DB = Path(os.environ.get('WORK_DB', '/tmp/market_research_work.duckdb'))
+
+
+# ── Datasets ────────────────────────────────────────────────────────────────
+# Folder (relative to 02. Inputs) -> table, id column, write mode, layout.
+#   append : only rows newer than the stored max(date) for that id are added
+#            (price bars and options snapshots: history never rewritten)
+#   replace: the id's rows are replaced on save (small series that get revised)
+#   wide   : CSV layout was `date,<SERIES_ID>`; stored long as (series_id, date, value)
+DATASETS = {
+    'A. Bars/18. 1-Day Bars':               dict(table='prices_daily',       id='ticker',       mode='append'),
+    'A. Bars/08. 5-Minute Bars':            dict(table='prices_5min',        id='ticker',       mode='append'),
+    'A. Bars/05. 1-Minute Bars':            dict(table='prices_1min',        id='ticker',       mode='append'),
+    'A.1. Options/18. 1-Day Bars':          dict(table='options_chain',      id='file_id',      mode='append'),
+    'A.2. Volatility/18. 1-Day Bars':       dict(table='implied_volatility', id='ticker',       mode='append'),
+    'B. Economic Data':                     dict(table='economic',           id='series_id',    mode='replace', wide=True),
+    'B. Economic Data/00. USDA':            dict(table='usda',               id='series_id',    mode='replace', wide=True),
+    'C. Fundamentals':                      dict(table='fundamentals',       id='ticker',       mode='replace'),
+    'C.1 Insiders':                         dict(table='insiders',           id='ticker',       mode='replace'),
+    'D. Alternative Data':                  dict(table='alternative',        id='series_id',    mode='replace'),
+    'D. Alternative Data/00. USA Spending': dict(table='usa_spending',       id='series_id',    mode='replace'),
+    'D. Alternative Data/01. CFTC CoT':     dict(table='cftc_cot',           id='series_id',    mode='replace'),
+    'E. Polymarket':                        dict(table='polymarket',         id='keyword',      mode='replace'),
+    'E. Polymarket/history':                dict(table='polymarket_history', id='condition_id', mode='replace'),
+}
+
+# Rows copied from the remote database into the run's working database.
+# Options only need recent snapshots (screeners read the latest day; the
+# update step only appends days after the stored max date).
+COPY_FILTERS = {
+    'options_chain': "date >= current_date - INTERVAL 10 DAY",
+}
+
+
+# ── Rate limits ─────────────────────────────────────────────────────────────
+# (window_seconds, max_requests). Set at ~80% of each published limit; where
+# nothing is published the numbers are conservative and Yahoo also backs off
+# automatically on its first 429. Counted per HTTP request for Yahoo.
+MINUTE, HOUR, DAY = 60, 3600, 86400
+RATE_LIMITS = {
+    # Yahoo: unpublished. Tuned for ~4 req/s sustained with backoff on 429.
+    'yahoo':        [(1, 5), (10, 40), (MINUTE, 220), (10 * MINUTE, 2000), (30 * MINUTE, 5500), (HOUR, 10000), (DAY, 90000)],
+    'fred':         [(1, 2), (MINUTE, 100), (HOUR, 5000)],                    # 120/min per key
+    'bls':          [(1, 4), (10, 40), (DAY, 450)],                            # 50/10s, 500/day
+    'sec':          [(1, 8), (MINUTE, 400)],                                   # 10/s
+    'sec_insider':  [(1, 8), (MINUTE, 400)],
+    'polymarket':   [(1, 10), (10, 100)],                                      # /markets 300/10s
+    'cftc':         [(1, 2), (HOUR, 800)],                                     # Socrata ~1,000/hr
+    'usa_spending': [(1, 2), (MINUTE, 16), (HOUR, 800)],                       # 1,000/hr
+    'usda':         [(1, 1), (MINUTE, 40)],                                    # throttles bursts
+    'boc':          [(1, 2), (MINUTE, 60)],                                    # unpublished
+    'cnbc':         [(1, 1), (MINUTE, 20)],                                    # unpublished
+    'google_gemini': [(MINUTE, 8), (DAY, 10)],                                 # keeps the existing 10/day
+}
+# Seconds to pause after a Yahoo 429; doubles on each repeat, up to the max.
+BACKOFF_START, BACKOFF_MAX = 60, 900
+
+
+# ── Jobs ────────────────────────────────────────────────────────────────────
+# Which registry sources each job updates, and its time budget in minutes.
+# When the budget runs out the remaining series are skipped (not marked as
+# errors) and, because series run stalest-first, they go first next time.
+JOBS = {
+    'daily': dict(
+        sources={'yahoo', 'fred', 'bls', 'boc', 'sec', 'sec_insider', 'cnbc',
+                 'polymarket', 'cftc', 'usas', 'usas_awards', 'usda'},
+        budget_min=int(os.environ.get('DAILY_BUDGET_MIN', 75)),
+        steps=['update', 'quote_test', 'screeners', 'dashboard'],
+    ),
+    'options': dict(
+        sources={'options_chain', 'implied_volatility'},
+        budget_min=int(os.environ.get('OPTIONS_BUDGET_MIN', 110)),
+        steps=['update'],
+    ),
+}
+
+# Screener folders published to the site, with the label shown for each.
+SCREENERS = [
+    ('01. Momentum', 'Momentum (52-week high / low breakouts)'),
+    ('02. Gainers & Losers', 'Gainers & losers'),
+    ('03. ATR', 'ATR (volatility relative to price)'),
+    ('04. MA50', '50-day moving average'),
+    ('05. MA200', '200-day moving average'),
+    ('06. Momentum Report', 'Momentum report (13w / 26w / 52w consensus)'),
+    ('07. IV ATR', 'Implied volatility + range-bound (IV/ATR)'),
+    ('08. IV High', 'Implied volatility above 80%'),
+]

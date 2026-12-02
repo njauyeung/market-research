@@ -1,0 +1,50 @@
+name: Options chain (1:00 am Toronto)
+
+on:
+  schedule:
+    - cron: '0 6 * * 2-6'     # 1:00 am EST, Tue-Sat (after each weekday session)
+    - cron: '0 5 * * 2-6'     # 1:00 am EDT
+  workflow_dispatch:
+    inputs:
+      budget_min:
+        description: 'Time budget, minutes (default 110)'
+        required: false
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: guard
+        run: .github/scripts/toronto_guard.sh "${{ github.event.schedule }}" '0 6 * * 2-6' '0 5 * * 2-6'
+
+      - if: steps.guard.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - if: steps.guard.outputs.run == 'true'
+        run: pip install -r requirements.txt
+
+      - if: steps.guard.outputs.run == 'true'
+        name: Write .env from secrets (values masked in logs)
+        env:
+          SECRETS_ENV: ${{ secrets.SECRETS }}
+        run: .github/scripts/write_env.sh
+
+      - if: steps.guard.outputs.run == 'true'
+        name: Update options chain (every expiration)
+        run: |
+          ARGS=""
+          [ -n "${{ inputs.budget_min }}" ] && ARGS="--budget-min ${{ inputs.budget_min }}"
+          python -m cloud.run options $ARGS

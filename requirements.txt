@@ -4,6 +4,7 @@ numpy
 openpyxl
 requests
 python-dotenv
+duckdb
 
 # Data sources
 yfinance

@@ -23,6 +23,10 @@
 .claude/00. Intermediate/
 .claude/tools/02. Outputs/
 
+# Cloud runtime: built site and local database (reports/ IS committed)
+site/
+data/
+
 # ── Python ───────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]

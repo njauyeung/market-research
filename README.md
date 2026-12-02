@@ -1,71 +1,95 @@
 # market-research
 
-The data pipeline, screeners, backtest engine and dashboards behind my Financial Research workspace. The goal is to run them daily in the cloud instead of on my laptop.
+The data pipeline, screeners and dashboard behind my financial research. GitHub Actions runs it every weekday on free plans: the data lives in MotherDuck (cloud DuckDB), and the results are published to GitHub Pages.
 
-## Layout
+## What the site shows
 
-The folder names match the original workspace (`0. Financial Research`) exactly. The scripts locate each other and the data through these paths, so renaming any of them breaks imports.
-
-```
-03. Automation/          pipeline + research code
-  _config.py             reads every key from environment variables (no secrets in code)
-  a1_backtest_data.py    API clients (Yahoo, FRED, BLS, BoC, SEC, USDA, CFTC, Polymarket,
-                         USASpending, Gemini) + DataStorage / DataLoader / DataUpdateManager
-  a2/a3/a5_*             backtest engine, strategies, performance analytics
-  a4_*                   visualization + Excel/HTML export
-  a6_*                   screeners (momentum, gainers/losers, ATR, MA50/200, momentum report, IV)
-  a0_data_update.py      daily ETL: refreshes every series in the registry
-  a0_screener.py         daily screeners
-  a0_dashboard.py        daily HTML dashboard
-  a0_ai_research.py      Gemini market briefing
-  a0_ai_macro_events.py  Gemini weekly macro events
-  a0_metadata_builder.py rebuilds series_registry.json by scanning the data folders
-  a10_backtest_research.py  manual research / backtest runner
-  a100_streamlit.py      Streamlit front end
-  a99_trading_bot_template.py  IBKR bot template
-.claude/tools/           helper modules the daily scripts import
-                         (futures roll window, screener report, chart + brand utils)
-02. Inputs/inputs.xlsx   the control workbook: symbols, series, prompts, mappings, run flags
-```
-
-## Not in git
-
-| What | Why |
+| Page | What's on it |
 |---|---|
-| `.env` | API keys. Only `.env.example` (names, no values) is committed. |
-| `02. Inputs/*` except `inputs.xlsx` | About 25 GB of bars, options, fundamentals, economic and alternative data. Moving to Parquet next. |
-| `02. Inputs/0. Metadata/api_key_manager.json` | Uses the real API keys as its JSON keys. |
-| `02. Inputs/0. Metadata/series_registry.json` | Runtime state rebuilt from the data (`a0_metadata_builder.py`). Its `storage_path` values are absolute machine paths. |
-| `02. Outputs/`, `00. Market Context/`, `01. Archive/` | Generated outputs and the research workspace. |
+| **Dashboard** (`index.html`) | The latest daily dashboard: macro (GDP, labour, housing, liquidity, rates, consumer), equities, commodities and curve spreads, plus screener highlights |
+| **Screeners** (`screeners/index.html`) | Every screener's tables for the latest day, one section per screener (below) |
+| **History** (`history/index.html`) | Every past day: screener tables for all days, and the dashboards for the last 30 days (older dashboards are kept gzipped in `reports/`) |
+| `manifest.json`, `latest.json` | A machine-readable index of every day and file, for Claude or other agents to read |
 
-## Setup
+**Screeners**
+
+| Screener | What it finds |
+|---|---|
+| Momentum | Stocks at or near their 52-week high or low (breakout = within 0.5% on 1.2x normal volume; near = within 5%) |
+| Gainers & losers | The day's biggest moves (5%+) among stocks over $5 trading 1M+ shares |
+| ATR | The most volatile names relative to price (average true range as a % of price) |
+| MA50 / MA200 | Distance from the 50- and 200-day moving averages, and recent crossovers |
+| Momentum report | Positive returns across 13, 26 and 52 weeks, tiered and ranked by composite score |
+| IV ATR | At-the-money implied volatility above 100% while the stock stays range-bound |
+| IV High | At-the-money implied volatility above 80% |
+
+## Schedule
+
+| Job | When (Toronto time) | What it does | Time limit |
+|---|---|---|---|
+| Daily | Weekdays 6:30 pm | Updates prices (about 7,900 tickers), economic and alternative data; tests the multi-symbol quote; runs the screeners; builds the dashboard; publishes the site and commits that day to `reports/` | 75 min for the update, about 2 h for the whole job |
+| Options | Tue–Sat 1:00 am | Saves a full options-chain snapshot (every expiration) for about 3,600 tickers | 110 min |
+
+Each job has a time limit. When it runs out, the remaining series are skipped, without being marked as errors, and run first the next time, because series always run stalest-first. Both workflows can also be started by hand from the **Actions** tab ("Run workflow").
+
+## How it works
+
+```
+03. Automation/        the original pipeline, screeners, dashboard (unchanged)
+.claude/tools/         helper modules those scripts import
+02. Inputs/inputs.xlsx the control workbook: symbols, series, prompts, run flags
+cloud/                 runs the original scripts in the cloud:
+  runtime.py           redirects their CSV/JSON reads and writes to DuckDB, adds the rate limiter
+  ratelimit.py         one shared limiter per site, several time windows at once
+  db.py                MotherDuck connection, registry, sync of new rows
+  run.py               python -m cloud.run daily|options
+  publish.py           builds reports/ (history) and site/ (GitHub Pages)
+  quote_test.py        tests Yahoo's multi-symbol quote (many tickers per request)
+  seed_motherduck.py   one-time upload of the Parquet data + registry
+reports/               committed daily history: screeners (CSV + HTML) and dashboards
+.github/workflows/     daily.yml, options.yml
+```
+
+**Data (MotherDuck database `market_research`):** one table per dataset (`prices_daily`, `options_chain`, `economic`, `fundamentals`, `insiders`, `alternative`, `usa_spending`, `cftc_cot`, `polymarket`, ...), plus:
+- `series_registry`: one row per series, with its last observation, rows pulled, status, last error and consecutive empty pulls
+- `run_log`: every run, with its timing, rows added and rate-limit stats
+- `api_usage`: requests per service per day
+- `quote_snapshots`, `quote_test_results`: the multi-symbol quote test
+
+Price bars and options snapshots are append-only: each run adds only rows newer than what's stored. Small series that get revised (economic data, fundamentals) are replaced per series.
+
+**Rate limits:** every request waits on a shared per-site limiter (`cloud/settings.py`, `RATE_LIMITS`). Each limiter checks several windows at once (1 s, 10 s, 1 min, 10 min, 30 min, 1 h, 1 day) and runs at about 80% of the published limit:
+
+| Source | Published limit |
+|---|---|
+| FRED | 120 requests/min per key |
+| BLS | 50 requests per 10 s; 500 queries/day |
+| SEC | 10 requests/s |
+| Polymarket | Per 10-second windows |
+| CFTC (Socrata) | About 1,000 requests/h |
+| Yahoo | Unpublished, so the settings are conservative |
+
+Yahoo is counted per HTTP request. On its first 429 response, every thread pauses (60 s, doubling up to 15 min) and the rate is halved for 30 minutes.
+
+## One-time setup
+
+1. **Seed MotherDuck.** Run on the Mac, from a clone of this repo with `.env` filled in:
+   ```bash
+   pip install duckdb python-dotenv pandas
+   python cloud/seed_motherduck.py ~/Downloads/market-research-parquet \
+     "$HOME/Library/CloudStorage/OneDrive-Personal/Work/0. Financial Research/02. Inputs/0. Metadata/series_registry.json"
+   ```
+2. **Secrets.** Repo Settings → Secrets and variables → Actions: one secret named `SECRETS` holding the contents of `.env`. See `.env.example` for the names. Every value is masked in the public logs.
+3. **Pages.** Repo Settings → Pages → Source: **GitHub Actions**.
+
+## Running locally
 
 ```bash
-git clone https://github.com/njauyeung/market-research.git
-cd market-research
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # then fill in the keys
+cp .env.example .env      # fill in the keys; without MOTHERDUCK_TOKEN it uses data/market_research.duckdb
+python -m cloud.run daily --steps update,screeners,dashboard
+python -m cloud.publish   # then open site/index.html
 ```
 
-Each script resolves its data relative to the repo root (`02. Inputs/...`). To run against existing data, put or symlink the data folders into the clone, e.g.
-
-```bash
-ln -s "/path/to/0. Financial Research/02. Inputs/A. Bars" "02. Inputs/A. Bars"
-```
-
-Then run from the code folder:
-
-```bash
-cd "03. Automation"
-python a0_data_update.py
-python a0_screener.py
-python a0_dashboard.py
-```
-
-## Roadmap
-
-1. ~~Import the code with secrets moved to environment variables~~
-2. Swap CSV storage for Parquet (DuckDB for queries) and measure the size reduction
-3. Speed up the daily update (incremental, batched fetches)
-4. Schedule the daily run in the cloud and publish a dated HTML report plus a `manifest.json` index
+The original scripts still run on their own against the CSV workspace (`cd "03. Automation" && python a0_data_update.py`).

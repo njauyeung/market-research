@@ -1,0 +1,401 @@
+"""Runtime patches that let the existing scripts run in the cloud unchanged.
+
+install(store, job) swaps a few methods on the classes in a1_backtest_data:
+
+1. DataStorage.load_df / save_df / exists / delete_df
+   For folders under `02. Inputs` (see settings.DATASETS) reads and writes go to
+   DuckDB instead of CSV. Output folders (screeners, dashboard) still write
+   files, which the publish step picks up.
+2. JSONIOManager._read / _write
+   series_registry.json and api_key_manager.json live in memory for the run
+   (loaded once from DuckDB, saved once at the end) instead of re-reading and
+   rewriting a 12 MB file for every series.
+3. yfinance HTTP requests, APIKeyManager.get_key
+   Every request waits on the shared per-site limiter (cloud/ratelimit.py);
+   a Yahoo 429 pauses all threads and halves the rate. One yfinance Ticker is
+   reused per symbol, so the options loader fetches each ticker's list of
+   expiration dates once instead of once per expiration.
+4. DataUpdateManager.update_series
+   After the job's time budget is used up, remaining series are skipped
+   (stored data returned, no API call, no error recorded).
+5. DataLoader pause_seconds -> 0 (the limiter does the pacing) and Plotly
+   loaded from its CDN in the dashboard (the vendored file is not in git).
+"""
+import json
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pandas as pd
+
+from . import settings
+from .ratelimit import LIMITERS, DailyCapReached
+
+STATE = dict(deadline=None, skipped=0, attempted=0, rows_added=0, job=None)
+_SKIPPED = set()
+_new_lock = threading.Lock()
+
+
+def _q(name):
+    return '"' + str(name).replace('"', '""') + '"'
+
+
+def _norm_col(c):
+    return str(c).strip().replace(' ', '_')
+
+
+def dataset_for(base_path):
+    try:
+        rel = Path(base_path).resolve().relative_to(settings.INPUTS_DIR.resolve()).as_posix()
+    except ValueError:
+        return None
+    return settings.DATASETS.get(rel)
+
+
+# ── 1. DataStorage ──────────────────────────────────────────────────────────
+def _empty():
+    return pd.DataFrame(columns=['date']).set_index('date')
+
+
+def make_storage_patches(DataStorage, store):
+    orig = dict(load_df=DataStorage.load_df, save_df=DataStorage.save_df,
+                exists=DataStorage.exists, delete_df=DataStorage.delete_df)
+
+    def load_df(self, symbol):
+        spec = dataset_for(self.base_path)
+        if spec is None:
+            return orig['load_df'](self, symbol)
+        table, idc = spec['table'], spec['id']
+        if not store.ensure_table(table) or not store.local_exists(table):
+            return _empty()
+        cur = store.cursor()
+        df = cur.execute(f"SELECT * FROM {_q(table)} WHERE {_q(idc)} = ? ORDER BY date", [symbol]).df()
+        if df.empty:
+            return _empty()
+        df = df.drop(columns=[idc])
+        if spec.get('wide'):
+            df = df[['date', 'value']].rename(columns={'value': symbol})
+        df['date'] = pd.to_datetime(df['date'])
+        return df.set_index('date')
+
+    def exists(self, symbol):
+        spec = dataset_for(self.base_path)
+        if spec is None:
+            return orig['exists'](self, symbol)
+        table = spec['table']
+        if not store.ensure_table(table) or not store.local_exists(table):
+            return False
+        return bool(store.cursor().execute(
+            f"SELECT count(*) FROM {_q(table)} WHERE {_q(spec['id'])} = ?", [symbol]).fetchall()[0][0])
+
+    def delete_df(self, series_id):
+        spec = dataset_for(self.base_path)
+        if spec is None:
+            return orig['delete_df'](self, series_id)
+        table = spec['table']
+        if store.ensure_table(table) and store.local_exists(table):
+            with store.lock:
+                store.con.execute(f"DELETE FROM {_q(table)} WHERE {_q(spec['id'])} = ?", [series_id])
+                store.mark_touched(table, series_id)
+
+    def save_df(self, symbol, df, update_metadata=True, uid=None, source=None, type=None,
+                last_pull_rows=0, last_error=None, frequency=None):
+        spec = dataset_for(self.base_path)
+        if spec is None:
+            return orig['save_df'](self, symbol, df, update_metadata, uid, source, type,
+                                   last_pull_rows, last_error, frequency)
+        df.index.name = 'date'
+        _write_dataset(store, spec, symbol, df)
+        if update_metadata:
+            # the run may only hold recent rows (options): keep the earliest known date
+            first = df.index.min()
+            prev = (self.metadata_storage.get(uid) or {}).get('first_observation_date') if uid else None
+            if prev and pd.notna(first) and pd.Timestamp(prev) < pd.Timestamp(first):
+                first = pd.Timestamp(prev)
+            self.metadata_storage.update_metadata(
+                data=df, uid=uid, series_id=symbol, source=source, type=type, frequency=frequency,
+                first_observation_date=first, last_observation_date=df.index.max(),
+                last_pull_rows=last_pull_rows, last_error=last_error,
+                storage_path=f"duckdb://{spec['table']}/{symbol}")
+
+    DataStorage.load_df, DataStorage.exists = load_df, exists
+    DataStorage.delete_df, DataStorage.save_df = delete_df, save_df
+
+
+def _prepare_rows(spec, symbol, df):
+    out = df.reset_index()
+    if spec.get('wide'):
+        vcols = [c for c in out.columns if c != 'date']
+        if not vcols:
+            return None
+        out = pd.DataFrame({'date': out['date'], 'value': pd.to_numeric(out[vcols[0]], errors='coerce')})
+    out.columns = [_norm_col(c) for c in out.columns]
+    if out.columns.duplicated().any():   # e.g. 'stock splits' + 'stock_splits' after a concat
+        out = out.T.groupby(level=0, sort=False).first().T
+    out.insert(0, spec['id'], symbol)
+    if spec['id'] in out.columns[1:]:
+        out = out.loc[:, ~out.columns.duplicated()]
+    out['date'] = pd.to_datetime(out['date'], errors='coerce')
+    return out
+
+
+def _write_dataset(store, spec, symbol, df):
+    table, idc = spec['table'], spec['id']
+    rows = _prepare_rows(spec, symbol, df)
+    if rows is None or rows.empty:
+        return
+    store.ensure_table(table)
+    with store.lock:
+        con = store.con
+        if not store.local_exists(table):
+            con.register('_rows', rows)
+            con.execute(f"CREATE TABLE {_q(table)} AS SELECT * FROM _rows LIMIT 0")
+            con.unregister('_rows')
+        cols = store.local_columns(table)
+        for c in rows.columns:
+            if c not in cols:
+                typ = 'DOUBLE' if pd.api.types.is_numeric_dtype(rows[c]) else (
+                    'TIMESTAMP' if pd.api.types.is_datetime64_any_dtype(rows[c]) else 'VARCHAR')
+                con.execute(f"ALTER TABLE {_q(table)} ADD COLUMN {_q(c)} {typ}")
+        if spec['mode'] == 'append':
+            last = con.execute(f"SELECT max(date) FROM {_q(table)} WHERE {_q(idc)} = ?", [symbol]).fetchall()[0][0]
+            if last is not None:
+                rows = rows[rows['date'] > pd.Timestamp(last)]
+            if rows.empty:
+                return
+            staged = f'_new_{table}'
+            con.register('_rows', rows)
+            if not store.local_exists(staged):
+                con.execute(f"CREATE TABLE {_q(staged)} AS SELECT * FROM {_q(table)} LIMIT 0")
+            for c in rows.columns:
+                if c not in store.local_columns(staged):
+                    con.execute(f"ALTER TABLE {_q(staged)} ADD COLUMN {_q(c)} {store.local_columns(table)[c]}")
+            con.execute(f"INSERT INTO {_q(table)} BY NAME SELECT * FROM _rows")
+            con.execute(f"INSERT INTO {_q(staged)} BY NAME SELECT * FROM _rows")
+            con.unregister('_rows')
+        else:
+            con.execute(f"DELETE FROM {_q(table)} WHERE {_q(idc)} = ?", [symbol])
+            con.register('_rows', rows)
+            con.execute(f"INSERT INTO {_q(table)} BY NAME SELECT * FROM _rows")
+            con.unregister('_rows')
+        store.mark_touched(table, symbol)
+
+
+# ── 2. Registry + key tracker in memory ─────────────────────────────────────
+class MemoryJSON:
+    """Holds series_registry.json and api_key_manager.json for the whole run."""
+
+    def __init__(self, registry, sources):
+        self.registry = registry          # every series (saved back at the end)
+        self.tracker = {}
+        self.sources = sources
+        self._view = None
+        self.lock = threading.RLock()
+
+    def view(self):
+        """This job's series, stalest first (oldest last_observation_date first).
+
+        Built once, on the first read - after the futures roll window has added any
+        new contracts. Entries are the same objects as in self.registry, so edits
+        made through the view land in the registry too; series added through the
+        view are merged back in finalize()."""
+        with self.lock:
+            if self._view is None:
+                items = [(k, v) for k, v in self.registry.items()
+                         if self.sources is None or v.get('source') in self.sources]
+                items.sort(key=lambda kv: (kv[1].get('last_observation_date') or '0000'))
+                self._view = dict(items)
+            return self._view
+
+    def read(self, path):
+        if Path(path).name == settings.REGISTRY_JSON.name:
+            return self.view()
+        return self.tracker
+
+    def write(self, path, data):
+        with self.lock:
+            if Path(path).name == settings.REGISTRY_JSON.name:
+                if data is self._view or data is self.registry:
+                    return
+                self.view().update(data)
+                for k, v in data.items():
+                    self.registry[k] = v
+            else:
+                self.tracker = data
+
+    def finalize(self):
+        with self.lock:
+            if self._view is not None:
+                for k, v in self._view.items():
+                    self.registry[k] = v
+        return self.registry
+
+
+def make_json_patches(JSONIOManager, memory):
+    orig_read, orig_write = JSONIOManager._read, JSONIOManager._write
+    managed = {settings.REGISTRY_JSON.name, settings.KEY_TRACKER_JSON.name}
+
+    def _read(self, path, retries=10, delay=0.3):
+        if Path(path).name in managed:
+            return memory.read(path)
+        return orig_read(self, path, retries, delay)
+
+    def _write(self, path, data):
+        if Path(path).name in managed:
+            return memory.write(path, data)
+        return orig_write(self, path, data)
+
+    JSONIOManager._read, JSONIOManager._write = _read, _write
+
+
+# ── 3. Rate limiting ────────────────────────────────────────────────────────
+def patch_yfinance():
+    from yfinance.data import YfData
+    from yfinance.exceptions import YFRateLimitError
+    orig = YfData._make_request
+    limiter = LIMITERS.get('yahoo')
+
+    def _make_request(self, *args, **kwargs):
+        for attempt in range(5):
+            limiter.acquire()
+            try:
+                return orig(self, *args, **kwargs)
+            except YFRateLimitError:
+                pause = limiter.penalize()
+                if attempt == 4:
+                    raise
+                time.sleep(min(pause, 5))   # the limiter holds the remaining cooldown for all threads
+    YfData._make_request = _make_request
+
+
+def patch_ticker_cache():
+    """Reuse one yfinance Ticker per symbol for the run.
+
+    The options loader asks for each expiration through a fresh Ticker, which
+    re-downloads the list of expiration dates every time (2 requests per
+    expiration). A shared Ticker fetches that list once per symbol."""
+    import yfinance as yf
+    if getattr(yf.Ticker, '_cloud_cached', False):
+        return
+    orig = yf.Ticker
+    cache, lock = {}, threading.Lock()
+
+    def Ticker(symbol, *args, **kwargs):
+        if args or kwargs:
+            return orig(symbol, *args, **kwargs)
+        key = str(symbol).upper()
+        with lock:
+            t = cache.get(key)
+            if t is None:
+                t = cache[key] = orig(symbol)
+        return t
+    Ticker._cloud_cached = True
+    yf.Ticker = Ticker
+
+
+def make_key_patches(APIKeyManager):
+    orig_init, orig_get = APIKeyManager.__init__, APIKeyManager.get_key
+
+    def __init__(self, *args, **kwargs):
+        orig_init(self, *args, **kwargs)
+        self.minute_limit = 10 ** 9      # pacing is done by the shared limiter
+        self.daily_limit = 10 ** 9
+
+    def get_key(self):
+        if self.service != 'yahoo':      # Yahoo is limited per HTTP request instead
+            LIMITERS.acquire(self.service)
+        return orig_get(self)
+
+    APIKeyManager.__init__, APIKeyManager.get_key = __init__, get_key
+
+
+# ── 4. Time budget ──────────────────────────────────────────────────────────
+def _past_deadline():
+    return STATE['deadline'] is not None and time.time() > STATE['deadline']
+
+
+def make_update_patches(DataUpdateManager):
+    orig, orig_multi = DataUpdateManager.update_series, DataUpdateManager.update_series_multiple
+
+    def update_series(self, *args, **kwargs):
+        series_id = kwargs.get('series_id', args[0] if args else None)
+        if _past_deadline():
+            _SKIPPED.add(series_id)
+            STATE['skipped'] = len(_SKIPPED)
+            return self.storage.load_df(series_id)
+        STATE['attempted'] += 1
+        try:
+            return orig(self, *args, **kwargs)
+        except DailyCapReached as e:
+            print(f'[runtime] {e} - skipping {series_id}')
+            _SKIPPED.add(series_id)
+            STATE['skipped'] = len(_SKIPPED)
+            return self.storage.load_df(series_id)
+
+    def update_series_multiple(self, *args, **kwargs):
+        if _past_deadline():
+            print('[runtime] time budget used - skipping multi-series update')
+            return None
+        return orig_multi(self, *args, **kwargs)
+
+    DataUpdateManager.update_series = update_series
+    DataUpdateManager.update_series_multiple = update_series_multiple
+
+
+# ── 5. Small fixes ──────────────────────────────────────────────────────────
+def make_loader_patch(DataLoader):
+    orig = DataLoader.__init__
+
+    def __init__(self, *args, **kwargs):
+        kwargs['pause_seconds'] = 0
+        orig(self, *args, **kwargs)
+    DataLoader.__init__ = __init__
+
+
+def patch_plotly_cdn():
+    sys.path.insert(0, str(settings.TOOLS_DIR))
+    import chart_viz_plotly as cvp
+    cvp.get_plotly_js_inline = lambda: cvp.PLOTLY_JS_CDN
+
+
+def patch_registry_tools(memory):
+    sys.path.insert(0, str(settings.TOOLS_DIR))
+    import registry_tools as rt
+    rt.load_registry = lambda path=None, *a, **k: memory.registry
+    rt.save_registry = lambda reg, path=None, *a, **k: memory.registry.update(reg)
+
+
+# ── install ─────────────────────────────────────────────────────────────────
+def install(store, job, registry):
+    for p in (settings.AUTOMATION_DIR, settings.TOOLS_DIR):
+        if str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+    import a1_backtest_data as a1
+
+    spec = settings.JOBS[job]
+    STATE['job'] = job
+    STATE['deadline'] = time.time() + spec['budget_min'] * 60
+    memory = MemoryJSON(registry, spec['sources'])
+
+    make_storage_patches(a1.DataStorage, store)
+    make_json_patches(a1.JSONIOManager, memory)
+    make_key_patches(a1.APIKeyManager)
+    make_update_patches(a1.DataUpdateManager)
+    make_loader_patch(a1.DataLoader)
+    patch_yfinance()
+    patch_ticker_cache()
+    patch_plotly_cdn()
+    patch_registry_tools(memory)
+
+    # registry JSON on disk for code that reads the file directly (dashboard)
+    settings.METADATA_DIR.mkdir(parents=True, exist_ok=True)
+    write_registry_snapshot(memory)
+    if not settings.KEY_TRACKER_JSON.exists():      # a0_data_update copies it to History at start
+        settings.KEY_TRACKER_JSON.write_text('{}', encoding='utf-8')
+    return memory
+
+
+def write_registry_snapshot(memory):
+    memory.finalize()
+    settings.REGISTRY_JSON.write_text(json.dumps(memory.registry, default=str), encoding='utf-8')

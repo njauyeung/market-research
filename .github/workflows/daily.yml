@@ -1,13 +1,13 @@
-name: Daily pipeline (6:30 pm Toronto)
+name: Daily pipeline (2:00 am Toronto)
 
 on:
   schedule:
-    - cron: '30 23 * * 1-5'   # 6:30 pm EST
-    - cron: '30 22 * * 1-5'   # 6:30 pm EDT
+    - cron: '0 7 * * 2-6'     # 2:00 am EST, Tue-Sat (the previous weekday's close)
+    - cron: '0 6 * * 2-6'     # 2:00 am EDT
   workflow_dispatch:
     inputs:
       budget_min:
-        description: 'Time budget for the data update, minutes (default 75)'
+        description: 'Time budget for the data update, minutes (default 150)'
         required: false
       steps:
         description: 'Steps to run (default update,quote_test,screeners,dashboard)'
@@ -25,12 +25,12 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
 
       - id: guard
-        run: .github/scripts/toronto_guard.sh "${{ github.event.schedule }}" '30 23 * * 1-5' '30 22 * * 1-5'
+        run: .github/scripts/toronto_guard.sh "${{ github.event.schedule }}" '0 7 * * 2-6' '0 6 * * 2-6'
 
       - if: steps.guard.outputs.run == 'true'
         uses: actions/setup-python@v5
@@ -40,6 +40,14 @@ jobs:
 
       - if: steps.guard.outputs.run == 'true'
         run: pip install -r requirements.txt
+
+      - if: steps.guard.outputs.run == 'true'
+        name: Restore the yfinance cache (time zones; saves a request per ticker)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/py-yfinance
+          key: yfinance-${{ github.run_id }}
+          restore-keys: yfinance-
 
       - if: steps.guard.outputs.run == 'true'
         name: Write .env from secrets (values masked in logs)

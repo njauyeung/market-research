@@ -32,7 +32,7 @@ import pandas as pd
 from . import settings
 from .ratelimit import LIMITERS, DailyCapReached
 
-STATE = dict(deadline=None, skipped=0, attempted=0, rows_added=0, job=None)
+STATE = dict(deadline=None, yahoo_deadline=None, skipped=0, attempted=0, rows_added=0, job=None)
 _SKIPPED = set()
 _new_lock = threading.Lock()
 
@@ -72,7 +72,12 @@ def make_storage_patches(DataStorage, store):
         cur = store.cursor()
         df = cur.execute(f"SELECT * FROM {_q(table)} WHERE {_q(idc)} = ? ORDER BY date", [symbol]).df()
         if df.empty:
-            return _empty()
+            # keep the table's columns, so callers that index df['close'] on a
+            # symbol with no stored rows get an empty column instead of a KeyError
+            cols = [c for c in df.columns if c not in (idc, 'date')]
+            if spec.get('wide'):
+                cols = [symbol]
+            return pd.DataFrame(columns=['date'] + cols).set_index('date')
         df = df.drop(columns=[idc])
         if spec.get('wide'):
             df = df[['date', 'value']].rename(columns={'value': symbol})
@@ -204,7 +209,8 @@ class MemoryJSON:
             if self._view is None:
                 items = [(k, v) for k, v in self.registry.items()
                          if self.sources is None or v.get('source') in self.sources]
-                items.sort(key=lambda kv: (kv[1].get('last_observation_date') or '0000'))
+                items.sort(key=lambda kv: (kv[1].get('series_id') not in settings.PRIORITY_SYMBOLS,
+                                           kv[1].get('last_observation_date') or '0000'))
                 self._view = dict(items)
             return self._view
 
@@ -311,8 +317,9 @@ def make_key_patches(APIKeyManager):
 
 
 # ── 4. Time budget ──────────────────────────────────────────────────────────
-def _past_deadline():
-    return STATE['deadline'] is not None and time.time() > STATE['deadline']
+def _past_deadline(source=None):
+    limit = STATE['yahoo_deadline'] if source == 'yahoo' else STATE['deadline']
+    return limit is not None and time.time() > limit
 
 
 def make_update_patches(DataUpdateManager):
@@ -320,7 +327,8 @@ def make_update_patches(DataUpdateManager):
 
     def update_series(self, *args, **kwargs):
         series_id = kwargs.get('series_id', args[0] if args else None)
-        if _past_deadline():
+        source = kwargs.get('source', args[1] if len(args) > 1 else None)
+        if _past_deadline(source):
             _SKIPPED.add(series_id)
             STATE['skipped'] = len(_SKIPPED)
             return self.storage.load_df(series_id)
@@ -376,6 +384,8 @@ def install(store, job, registry):
     spec = settings.JOBS[job]
     STATE['job'] = job
     STATE['deadline'] = time.time() + spec['budget_min'] * 60
+    reserve = min(spec.get('yahoo_reserve_min', 0), spec['budget_min'] * 0.25)   # short manual budgets keep most for Yahoo
+    STATE['yahoo_deadline'] = STATE['deadline'] - reserve * 60
     memory = MemoryJSON(registry, spec['sources'])
 
     make_storage_patches(a1.DataStorage, store)

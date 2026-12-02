@@ -60,8 +60,10 @@ COPY_FILTERS = {
 # automatically on its first 429. Counted per HTTP request for Yahoo.
 MINUTE, HOUR, DAY = 60, 3600, 86400
 RATE_LIMITS = {
-    # Yahoo: unpublished. Tuned for ~4 req/s sustained with backoff on 429.
-    'yahoo':        [(1, 5), (10, 40), (MINUTE, 220), (10 * MINUTE, 2000), (30 * MINUTE, 5500), (HOUR, 10000), (DAY, 90000)],
+    # Yahoo: unpublished. The first live runs (2026-12-02) held ~3 req/s for
+    # 3 hours with zero 429s, so this allows ~5.5 req/s sustained; the 429
+    # backoff below still halves the rate if Yahoo pushes back.
+    'yahoo':        [(1, 8), (10, 60), (MINUTE, 330), (10 * MINUTE, 3000), (30 * MINUTE, 8500), (HOUR, 16000), (DAY, 90000)],
     'fred':         [(1, 2), (MINUTE, 100), (HOUR, 5000)],                    # 120/min per key
     'bls':          [(1, 4), (10, 40), (DAY, 450)],                            # 50/10s, 500/day
     'sec':          [(1, 8), (MINUTE, 400)],                                   # 10/s
@@ -82,18 +84,34 @@ BACKOFF_START, BACKOFF_MAX = 60, 900
 # Which registry sources each job updates, and its time budget in minutes.
 # When the budget runs out the remaining series are skipped (not marked as
 # errors) and, because series run stalest-first, they go first next time.
+#
+# Every series is fetched from its last stored date up to today, so a missed
+# run is caught up by the next one. The budgets are sized for a full catch-up;
+# `yahoo_reserve_min` keeps that many minutes for the smaller sources (FRED,
+# BLS, BoC, CFTC, ...), which run after Yahoo, so prices can't starve them.
+# SEC (fundamentals, insiders) is off for now; add 'sec', 'sec_insider' back
+# to turn it on.
 JOBS = {
     'daily': dict(
-        sources={'yahoo', 'fred', 'bls', 'boc', 'sec', 'sec_insider', 'cnbc',
+        sources={'yahoo', 'fred', 'bls', 'boc', 'cnbc',
                  'polymarket', 'cftc', 'usas', 'usas_awards', 'usda'},
-        budget_min=int(os.environ.get('DAILY_BUDGET_MIN', 75)),
+        budget_min=int(os.environ.get('DAILY_BUDGET_MIN', 150)),
+        yahoo_reserve_min=20,
         steps=['update', 'quote_test', 'screeners', 'dashboard'],
     ),
     'options': dict(
         sources={'options_chain', 'implied_volatility'},
         budget_min=int(os.environ.get('OPTIONS_BUDGET_MIN', 110)),
+        yahoo_reserve_min=0,
         steps=['update'],
     ),
+}
+
+# Updated first in the daily job, whatever their date: the dashboard's market
+# series, so they are never the ones left behind if the budget runs short.
+PRIORITY_SYMBOLS = {
+    'SPY', 'RSP', '^VIX', '^VVIX', 'XLY', 'XLP', 'XLK', 'XLF', 'XLE', 'XLV', 'XLI',
+    'XLB', 'XLU', 'XLRE', 'XLC', 'QQQ', 'IWM', 'DIA', 'TLT', 'HYG', 'LQD', 'GLD',
 }
 
 # Screener folders published to the site, with the label shown for each.

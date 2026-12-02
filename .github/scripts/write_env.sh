@@ -7,8 +7,9 @@ while IFS= read -r line; do
   case "$line" in ''|'#'*) continue ;; esac
   value="${line#*=}"
   [ -z "$value" ] && continue
-  echo "::add-mask::$value"
+  # short values (flags like 1/true) aren't secrets; masking them garbles the logs
+  if [ ${#value} -ge 6 ]; then echo "::add-mask::$value"; fi
   IFS=',' read -ra parts <<< "$value"
-  for p in "${parts[@]}"; do [ -n "$p" ] && echo "::add-mask::$p"; done
+  for p in "${parts[@]}"; do if [ ${#p} -ge 6 ]; then echo "::add-mask::$p"; fi; done
 done < .env
 echo "wrote .env with $(grep -c '=' .env || true) entries"

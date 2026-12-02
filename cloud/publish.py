@@ -6,8 +6,14 @@ reports/  (committed to git - the permanent, versioned history)
   YYYY-MM-DD/screeners/<type>/*.csv     the raw screener outputs
   manifest.json                         every date and its files
 
-site/     (published to GitHub Pages, rebuilt each run from reports/)
+research/ (committed by the scheduled Claude write-ups)
+  commentary/YYYY-MM-DD.md              market commentary on that day's dashboard
+  screeners/YYYY-MM-DD.md               screener report: the top names researched
+
+site/     (published to GitHub Pages, rebuilt each run from reports/ and research/)
   index.html                 latest dashboard
+  commentary/                latest market commentary + every past one
+  screener-reports/          latest screener report + every past one
   screeners/index.html       latest screener tables
   history/index.html         every date
   history/YYYY-MM-DD/...     dashboard (last KEEP_DASHBOARDS days) + screeners (all days)
@@ -44,6 +50,12 @@ th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white
 th{background:#f3f1f4;position:sticky;top:0}td:first-child,th:first-child{text-align:left}
 td.neg{color:var(--down)}td.pos{color:var(--up)}
 ul.dates{columns:3;list-style:none;padding:0}ul.dates li{margin:2px 0}
+article{background:#fff;border:1px solid var(--line);border-radius:8px;padding:28px 36px;max-width:860px;margin:0 auto 24px;font-size:15px;line-height:1.65}
+article h1{font-size:26px;margin:0 0 6px}article h2{font-size:19px;color:var(--accent);margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+article h3{font-size:16px;margin:20px 0 6px}article table{font-size:13px}article td,article th{white-space:normal}
+article blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:#f7f4f7;color:#333}
+article a{color:#2F5CFF}.rec-up{color:var(--up);font-weight:700}.rec-down{color:var(--down);font-weight:700}.rec-flat{color:#7a6f5d;font-weight:700}
+.archive{max-width:860px;margin:0 auto}.archive h2{font-size:16px}
 .note{color:var(--muted);font-size:12px}
 """
 
@@ -59,9 +71,23 @@ DESCRIPTIONS = {
 }
 
 
+NAV = [('index.html', 'Dashboard'), ('commentary/index.html', 'Commentary'),
+       ('screener-reports/index.html', 'Screener reports'), ('screeners/index.html', 'Screener tables'),
+       ('history/index.html', 'History')]
+
+# write-ups committed by the scheduled Claude sessions: research/<kind>/YYYY-MM-DD.md
+RESEARCH = {
+    'commentary': dict(src='commentary', site='commentary', title='Market Commentary',
+                       blurb='A daily read of the dashboard: what moved, why, and what it means for positioning.'),
+    'screeners': dict(src='screeners', site='screener-reports', title='Screener Reports',
+                      blurb="The day's screener names, researched: what's driving each move and a call on it."),
+}
+RESEARCH_DIR = settings.REPO_ROOT / 'research'
+
+
 def _nav(prefix=''):
-    return (f'<header><h1>Market Research</h1><a href="{prefix}index.html">Dashboard</a>'
-            f'<a href="{prefix}screeners/index.html">Screeners</a><a href="{prefix}history/index.html">History</a></header>')
+    links = ''.join(f'<a href="{prefix}{href}">{label}</a>' for href, label in NAV)
+    return f'<header><h1>Market Research</h1>{links}</header>'
 
 
 def _page(title, body, prefix=''):
@@ -165,6 +191,14 @@ def archive(date):
     if dashboard is not None:
         with open(dashboard, 'rb') as src, gzip.open(out / 'dashboard.html.gz', 'wb', compresslevel=9) as dst:
             shutil.copyfileobj(src, dst)
+    data_dir = settings.OUTPUTS_DIR / 'E. Research Data'
+    if data_dir.exists():   # inputs for the scheduled write-ups (cloud/research_data.py)
+        (out / 'data').mkdir(exist_ok=True)
+        for f in data_dir.glob('*.json'):
+            shutil.copy2(f, out / 'data' / f.name)
+    for f in settings.OUTPUTS_DIR.glob('_run_summary_*.json'):
+        (out / 'data').mkdir(exist_ok=True)
+        shutil.copy2(f, out / 'data' / f.name.lstrip('_'))
     print(f'[publish] archived {date}: {sum(len(v) for v in copied.values())} screener files, '
           f'dashboard={"yes" if dashboard else "no"}')
 
@@ -180,10 +214,58 @@ def manifest():
 
 
 def _inject_nav(page):
-    bar = ('<div style="background:#333232;padding:8px 16px;font:14px Arial,sans-serif">'
-           '<a href="screeners/index.html" style="color:#fff;margin-right:16px">Screeners</a>'
-           '<a href="history/index.html" style="color:#fff">History</a></div>')
+    links = ''.join(f'<a href="{href}" style="color:#fff;margin-right:16px">{label}</a>' for href, label in NAV[1:])
+    bar = f'<div style="background:#333232;padding:8px 16px;font:14px Arial,sans-serif">{links}</div>'
     return re.sub(r'(<body[^>]*>)', r'\1' + bar, page, count=1) if '<body' in page else bar + page
+
+
+_REC = {'bullish': 'rec-up', 'follow the trend': 'rec-up', 'bearish': 'rec-down',
+        'fade the move': 'rec-down', 'watch & hold': 'rec-flat', 'watch &amp; hold': 'rec-flat'}
+
+
+def _md(text):
+    import markdown
+    out = markdown.markdown(text, extensions=['tables', 'sane_lists', 'toc'])
+
+    def rec(mt):
+        word = mt.group(2).strip()
+        cls = _REC.get(word.lower().rstrip('.'))
+        return f'{mt.group(1)}<span class="{cls}">{word}</span>' if cls else mt.group(0)
+    # colour the call: green = Bullish / Follow the Trend, red = Bearish / Fade the Move
+    out = re.sub(r'(<strong>Recommendation:?</strong>:?\s*)([A-Za-z &;]+?)(?=[.<]|$)', rec, out)
+    out = re.sub(r'(<td>)(Bullish|Bearish|Fade the Move|Follow the Trend|Watch &amp; Hold)(?=</td>)', rec, out)
+    return out
+
+
+def research_reports():
+    """{kind: [(date, path), ...] newest first} for every committed write-up."""
+    found = {}
+    for kind, spec in RESEARCH.items():
+        d = RESEARCH_DIR / spec['src']
+        files = sorted(d.glob('????-??-??.md'), reverse=True) if d.exists() else []
+        found[kind] = [(f.stem, f) for f in files]
+    return found
+
+
+def build_research(site, reports):
+    for kind, spec in RESEARCH.items():
+        out = site / spec['site']
+        out.mkdir(parents=True, exist_ok=True)
+        items = reports.get(kind, [])
+        archive_list = ''.join(f'<li><a href="{date}.html">{date}</a></li>' for date, _ in items)
+        archive_html = (f'<div class="archive"><h2>All {spec["title"].lower()}</h2><ul class="dates">{archive_list}</ul></div>'
+                        if items else '')
+        for date, path in items:
+            body = f'<article>{_md(path.read_text(encoding="utf-8"))}</article>' + archive_html
+            (out / f'{date}.html').write_text(_page(f'{spec["title"]} {date}', body, '../'), encoding='utf-8')
+        if items:
+            latest = (out / f'{items[0][0]}.html').read_text(encoding='utf-8')
+            (out / 'index.html').write_text(latest, encoding='utf-8')
+        else:
+            body = (f'<article><h1>{spec["title"]}</h1><p>{html.escape(spec["blurb"])}</p>'
+                    '<p class="note">The first one is published after the next daily run.</p></article>')
+            (out / 'index.html').write_text(_page(spec['title'], body, '../'), encoding='utf-8')
+    return {k: [d for d, _ in v] for k, v in reports.items()}
 
 
 def build_site(m):
@@ -206,6 +288,8 @@ def build_site(m):
         page = (settings.REPORTS_DIR / latest_scr / 'screeners.html').read_text(encoding='utf-8')
         (site / 'screeners' / 'index.html').write_text(page.replace('../../', '../'), encoding='utf-8')
 
+    reports = research_reports()
+    written = {k: {date for date, _ in v} for k, v in reports.items()}
     items = []
     for i, d in enumerate(days):
         day_dir = site / 'history' / d['date']
@@ -223,17 +307,24 @@ def build_site(m):
             links.insert(0, f'<a href="{d["date"]}/dashboard.html">dashboard</a>')
         elif d['dashboard']:
             links.insert(0, f'<span class="note">dashboard in repo: reports/{d["date"]}/dashboard.html.gz</span>')
+        if d['date'] in written.get('commentary', ()):
+            links.append(f'<a href="../commentary/{d["date"]}.html">commentary</a>')
+        if d['date'] in written.get('screeners', ()):
+            links.append(f'<a href="../screener-reports/{d["date"]}.html">screener report</a>')
         items.append(f'<li><b>{d["date"]}</b> - {" · ".join(links)}</li>')
     body = ('<h2 style="margin-top:0">History</h2><p class="note">Dashboards for the last '
             f'{KEEP_DASHBOARDS} days open here; older ones are kept (gzipped) in the repo under reports/.</p>'
-            f'<ul class="dates">{"".join(items)}</ul>')
+            f'<ul class="dates" style="columns:2">{"".join(items)}</ul>')
     (site / 'history' / 'index.html').write_text(_page('History', body, '../'), encoding='utf-8')
 
-    site_m = dict(m, latest_dashboard=f'index.html' if latest_dash else None,
+    research = build_research(site, reports)
+    site_m = dict(m, research=research, latest_dashboard=f'index.html' if latest_dash else None,
                   dashboard_date=latest_dash, screeners_date=latest_scr,
                   latest_screeners='screeners/index.html' if latest_scr else None)
     (site / 'manifest.json').write_text(json.dumps(site_m, indent=2), encoding='utf-8')
     (site / 'latest.json').write_text(json.dumps(dict(dashboard_date=latest_dash, screeners_date=latest_scr,
+                                                      commentary_date=(research.get('commentary') or [None])[0],
+                                                      screener_report_date=(research.get('screeners') or [None])[0],
                                                       screeners=next((d['screeners'] for d in days if d['date'] == latest_scr), []),
                                                       updated=m['updated']), indent=2), encoding='utf-8')
     (site / '.nojekyll').write_text('')

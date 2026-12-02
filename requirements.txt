@@ -28,3 +28,4 @@ pypandoc
 # Streamlit app (a100_streamlit.py)
 streamlit
 streamlit-option-menu
+markdown

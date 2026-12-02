@@ -91,6 +91,9 @@ def main():
             if step == 'quote_test':
                 from . import quote_test
                 quote_test.run(store)
+            elif step == 'research_data':
+                from . import research_data
+                research_data.run_inputs()
             else:
                 _run_script(step)
         except SystemExit:
@@ -115,6 +118,9 @@ def main():
                   series_attempted=runtime.STATE['attempted'],
                   series_skipped_budget=runtime.STATE['skipped'], rows_added=rows_added,
                   details=dict(timings=timings, rate_limits=stats, errors=list(errors)))
+    if 'research_data' in steps:
+        from . import research_data
+        research_data.run_health(store, memory)   # after log_run, so this run is included
     store.close()
 
     summary = dict(run_id=run_id, status=status, minutes=round((finished - started).total_seconds() / 60, 1),

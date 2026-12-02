@@ -97,7 +97,7 @@ JOBS = {
                  'polymarket', 'cftc', 'usas', 'usas_awards', 'usda'},
         budget_min=int(os.environ.get('DAILY_BUDGET_MIN', 150)),
         yahoo_reserve_min=20,
-        steps=['update', 'quote_test', 'screeners', 'dashboard'],
+        steps=['update', 'quote_test', 'screeners', 'dashboard', 'research_data'],
     ),
     'options': dict(
         sources={'options_chain', 'implied_volatility'},

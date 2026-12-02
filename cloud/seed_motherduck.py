@@ -2,13 +2,14 @@
 
 Run on the Mac (MotherDuck can't be reached from GitHub until the data is there):
 
-    pip install duckdb python-dotenv
+    pip install duckdb python-dotenv pandas pyarrow
     python cloud/seed_motherduck.py ~/Downloads/market-research-parquet \
         "~/Library/CloudStorage/OneDrive-Personal/Work/0. Financial Research/02. Inputs/0. Metadata/series_registry.json"
 
 Reads MOTHERDUCK_TOKEN from the environment or from a .env file in the current
 folder or the repo root. Creates database `market_research` with one table per
-dataset folder plus `series_registry`. Safe to re-run: tables are replaced.
+dataset folder plus `series_registry`. Safe to re-run: tables already uploaded are skipped (add --force to
+replace them).
 """
 import json
 import os
@@ -65,16 +66,29 @@ def main():
 
     ids = {'prices_daily': 'ticker', 'prices_5min': 'ticker', 'prices_1min': 'ticker',
            'options_chain': 'file_id', 'fundamentals': 'ticker', 'insiders': 'ticker'}
+    force = '--force' in sys.argv
+    existing = {r[0] for r in con.execute('SELECT table_name FROM information_schema.tables '
+                                          'WHERE table_catalog = current_database()').fetchall()}
     for d in sorted(p for p in parquet_dir.iterdir() if p.is_dir() and not p.name.startswith('_')):
         files = sorted(d.glob('*.parquet'))
         if not files:
             continue
+        if d.name in existing and not force:
+            print(f'skipping {d.name} (already uploaded; use --force to redo)')
+            continue
+        src = f"read_parquet('{d}/*.parquet', union_by_name=true)"
+        cols = [r[0] for r in con.execute(f'DESCRIBE SELECT * FROM {src}').fetchall()]
+        # the cloud runtime keys every time series on a column named `date`;
+        # the intraday bars were saved with `time`, so rename it on the way in
+        select = 'SELECT *'
+        if 'date' not in cols and 'time' in cols:
+            select = 'SELECT * EXCLUDE ("time"), "time" AS date'
+            cols.append('date')
         idc = ids.get(d.name)
-        order = f'ORDER BY "{idc}", date' if idc else ''
+        order = f'ORDER BY "{idc}", date' if idc and 'date' in cols else ''
         print(f'uploading {d.name} ({len(files)} files)...', flush=True)
-        con.execute(f"""CREATE OR REPLACE TABLE {d.name} AS
-                        SELECT * FROM read_parquet('{d}/*.parquet', union_by_name=true) {order}""")
-        n = con.execute(f'SELECT count(*) FROM {d.name}').fetchone()[0]
+        con.execute(f'CREATE OR REPLACE TABLE {d.name} AS {select} FROM {src} {order}')
+        n = con.execute(f'SELECT count(*) FROM {d.name}').fetchall()[0][0]
         print(f'  {d.name}: {n:,} rows')
 
     reg = registry_frame(registry_path)

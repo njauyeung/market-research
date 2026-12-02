@@ -6,7 +6,7 @@ name: Publish site (write-ups)
 on:
   push:
     branches: [main]
-    paths: ['research/**']
+    paths: ['research/**', 'cloud/publish.py']
   workflow_dispatch:
 
 concurrency:

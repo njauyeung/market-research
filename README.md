@@ -4,10 +4,17 @@ The data pipeline, screeners and dashboard behind my financial research. GitHub 
 
 ## What the site shows
 
-| Page | What's on it |
+One site, three tabs:
+
+| Tab | What's on it |
 |---|---|
-| **Dashboard** (`index.html`) | The latest daily dashboard: macro (GDP, labour, housing, liquidity, rates, consumer), equities, commodities and curve spreads, plus screener highlights |
-| **Screeners** (`screeners/index.html`) | Every screener's tables for the latest day, one section per screener (below) |
+| **Dashboard** (`index.html`) | The latest daily dashboard built by the Python pipeline: macro (GDP, labour, housing, liquidity, rates, consumer), equities, commodities and curve spreads, plus screener highlights |
+| **Market Commentary** (`commentary/`) | A daily written read of the dashboard (what moved, why, what it means), researched and written by Claude each morning, with every past edition listed below it |
+| **Screener Reports** (`screener-reports/`) | The day's top screener names, researched by Claude: catalyst, deeper dive and a call on each, with every past report listed below it |
+
+Also published, linked from inside the tabs: the raw screener tables (`screeners/`), the archive of past days (`history/`), and `manifest.json` / `latest.json`, a machine-readable index for agents.
+
+**Screeners** (`screeners/index.html`) | Every screener's tables for the latest day, one section per screener (below) |
 | **History** (`history/index.html`) | Every past day: screener tables for all days, and the dashboards for the last 30 days (older dashboards are kept gzipped in `reports/`) |
 | `manifest.json`, `latest.json` | A machine-readable index of every day and file, for Claude or other agents to read |
 

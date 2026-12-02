@@ -71,9 +71,16 @@ DESCRIPTIONS = {
 }
 
 
-NAV = [('index.html', 'Dashboard'), ('commentary/index.html', 'Commentary'),
-       ('screener-reports/index.html', 'Screener reports'), ('screeners/index.html', 'Screener tables'),
-       ('history/index.html', 'History')]
+# The site is one project with three tabs. Screener tables and History are
+# still published, linked from inside the tabs rather than from the bar.
+NAV = [('dashboard', 'index.html', 'Dashboard'), ('commentary', 'commentary/index.html', 'Market Commentary'),
+       ('screeners', 'screener-reports/index.html', 'Screener Reports')]
+TAB_CSS = ('.tabs{background:#333232;padding:0 24px;display:flex;align-items:flex-end;gap:4px;flex-wrap:wrap;'
+           'font:15px -apple-system,Segoe UI,Arial,sans-serif;position:sticky;top:0;z-index:1000}'
+           '.tabs .brand{color:#fff;font-weight:700;font-size:18px;margin-right:20px;padding:14px 0}'
+           '.tabs a.tab{color:#ddd;text-decoration:none;padding:10px 16px;border-radius:6px 6px 0 0;margin-top:8px}'
+           '.tabs a.tab:hover{color:#fff;background:#4a4848}'
+           '.tabs a.tab.on{background:#f7f7f7;color:#222;font-weight:600}')
 
 # write-ups committed by the scheduled Claude sessions: research/<kind>/YYYY-MM-DD.md
 RESEARCH = {
@@ -85,14 +92,15 @@ RESEARCH = {
 RESEARCH_DIR = settings.REPO_ROOT / 'research'
 
 
-def _nav(prefix=''):
-    links = ''.join(f'<a href="{prefix}{href}">{label}</a>' for href, label in NAV)
-    return f'<header><h1>Market Research</h1>{links}</header>'
+def _nav(prefix='', active=None):
+    links = ''.join(f'<a class="tab{" on" if key == active else ""}" href="{prefix}{href}">{label}</a>'
+                    for key, href, label in NAV)
+    return f'<nav class="tabs"><span class="brand">Market Research</span>{links}</nav>'
 
 
-def _page(title, body, prefix=''):
+def _page(title, body, prefix='', active=None):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{html.escape(title)}</title><style>{CSS}</style></head><body>{_nav(prefix)}<main>{body}</main></body></html>')
+            f'<title>{html.escape(title)}</title><style>{CSS}{TAB_CSS}</style></head><body>{_nav(prefix, active)}<main>{body}</main></body></html>')
 
 
 def _label(stem, date):
@@ -158,7 +166,7 @@ def screeners_html(date, folder_files, prefix='../'):
         sections.append(f'<section id="{anchor}"><h2>{html.escape(label)}</h2>'
                         f'<p class="desc">{html.escape(DESCRIPTIONS.get(folder, ""))}</p>{body}</section>')
     body = (f'<h2 style="margin-top:0">Screeners - {date}</h2><nav class="toc">{"".join(toc)}</nav>' + ''.join(sections))
-    return _page(f'Screeners {date}', body, prefix)
+    return _page(f'Screeners {date}', body, prefix, 'screeners')
 
 
 def collect_today(date):
@@ -173,6 +181,17 @@ def collect_today(date):
     return folder_files, (dashboards[-1] if dashboards else None)
 
 
+def _slug(folder):
+    return re.sub(r'^\d+\.\s*', '', folder).replace(' & ', '-').replace(' ', '-').lower()
+
+
+def _archived_files(date):
+    """{screener folder: [csv paths]} from reports/<date>/screeners/."""
+    base = settings.REPORTS_DIR / date / 'screeners'
+    return {folder: sorted((base / _slug(folder)).glob('*.csv')) for folder, _ in settings.SCREENERS
+            if (base / _slug(folder)).exists()}
+
+
 def archive(date):
     """Copy today's outputs into reports/<date>/ (the committed history)."""
     folder_files, dashboard = collect_today(date)
@@ -182,7 +201,7 @@ def archive(date):
     for folder, files in folder_files.items():
         if not files:
             continue
-        dst = out / 'screeners' / re.sub(r'^\d+\.\s*', '', folder).replace(' & ', '-').replace(' ', '-').lower()
+        dst = out / 'screeners' / _slug(folder)
         dst.mkdir(parents=True, exist_ok=True)
         for f in files:
             shutil.copy2(f, dst / f.name)
@@ -213,10 +232,9 @@ def manifest():
     return m
 
 
-def _inject_nav(page):
-    links = ''.join(f'<a href="{href}" style="color:#fff;margin-right:16px">{label}</a>' for href, label in NAV[1:])
-    bar = f'<div style="background:#333232;padding:8px 16px;font:14px Arial,sans-serif">{links}</div>'
-    return re.sub(r'(<body[^>]*>)', r'\1' + bar, page, count=1) if '<body' in page else bar + page
+def _inject_nav(page, prefix=''):
+    bar = f'<style>{TAB_CSS}</style>' + _nav(prefix, 'dashboard')
+    return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bar, page, count=1) if '<body' in page else bar + page
 
 
 _REC = {'bullish': 'rec-up', 'follow the trend': 'rec-up', 'bearish': 'rec-down',
@@ -253,18 +271,19 @@ def build_research(site, reports):
         out.mkdir(parents=True, exist_ok=True)
         items = reports.get(kind, [])
         archive_list = ''.join(f'<li><a href="{date}.html">{date}</a></li>' for date, _ in items)
-        archive_html = (f'<div class="archive"><h2>All {spec["title"].lower()}</h2><ul class="dates">{archive_list}</ul></div>'
-                        if items else '')
+        archive_html = (f'<div class="archive"><h2>All {spec["title"].lower()}</h2><ul class="dates">{archive_list}</ul>'
+                        '<p class="note">Past dashboards and the raw screener tables are in the '
+                        '<a href="../history/index.html">archive</a>.</p></div>' if items else '')
         for date, path in items:
             body = f'<article>{_md(path.read_text(encoding="utf-8"))}</article>' + archive_html
-            (out / f'{date}.html').write_text(_page(f'{spec["title"]} {date}', body, '../'), encoding='utf-8')
+            (out / f'{date}.html').write_text(_page(f'{spec["title"]} {date}', body, '../', kind), encoding='utf-8')
         if items:
             latest = (out / f'{items[0][0]}.html').read_text(encoding='utf-8')
             (out / 'index.html').write_text(latest, encoding='utf-8')
         else:
             body = (f'<article><h1>{spec["title"]}</h1><p>{html.escape(spec["blurb"])}</p>'
                     '<p class="note">The first one is published after the next daily run.</p></article>')
-            (out / 'index.html').write_text(_page(spec['title'], body, '../'), encoding='utf-8')
+            (out / 'index.html').write_text(_page(spec['title'], body, '../', kind), encoding='utf-8')
     return {k: [d for d, _ in v] for k, v in reports.items()}
 
 
@@ -285,8 +304,9 @@ def build_site(m):
 
     latest_scr = next((d['date'] for d in days if d['screeners']), None)
     if latest_scr:
-        page = (settings.REPORTS_DIR / latest_scr / 'screeners.html').read_text(encoding='utf-8')
-        (site / 'screeners' / 'index.html').write_text(page.replace('../../', '../'), encoding='utf-8')
+        # rebuilt from the archived CSVs so every page carries the current tabs
+        page = screeners_html(latest_scr, _archived_files(latest_scr), prefix='../')
+        (site / 'screeners' / 'index.html').write_text(page, encoding='utf-8')
 
     reports = research_reports()
     written = {k: {date for date, _ in v} for k, v in reports.items()}
@@ -296,14 +316,15 @@ def build_site(m):
         day_dir.mkdir(parents=True)
         src = settings.REPORTS_DIR / d['date']
         links = []
-        if (src / 'screeners.html').exists():
-            shutil.copy2(src / 'screeners.html', day_dir / 'screeners.html')
+        if (src / 'screeners').exists():
+            (day_dir / 'screeners.html').write_text(
+                screeners_html(d['date'], _archived_files(d['date']), prefix='../../'), encoding='utf-8')
             links.append(f'<a href="{d["date"]}/screeners.html">screeners</a>')
         if (src / 'screeners').exists():
             shutil.copytree(src / 'screeners', day_dir / 'screeners')
         if d['dashboard'] and i < KEEP_DASHBOARDS:
             page = gzip.open(src / 'dashboard.html.gz', 'rt', encoding='utf-8').read()
-            (day_dir / 'dashboard.html').write_text(page, encoding='utf-8')
+            (day_dir / 'dashboard.html').write_text(_inject_nav(page, '../../'), encoding='utf-8')
             links.insert(0, f'<a href="{d["date"]}/dashboard.html">dashboard</a>')
         elif d['dashboard']:
             links.insert(0, f'<span class="note">dashboard in repo: reports/{d["date"]}/dashboard.html.gz</span>')

@@ -25,14 +25,17 @@ WORK_DB = Path(os.environ.get('WORK_DB', '/tmp/market_research_work.duckdb'))
 
 # ── Datasets ────────────────────────────────────────────────────────────────
 # Folder (relative to 02. Inputs) -> table, id column, write mode, layout.
-#   append : only rows newer than the stored max(date) for that id are added
+#   append : only rows newer than the stored max(date) for that id are added;
+#            with overlap_days, the last N days are rewritten too, so a bar saved
+#            mid-session (a daytime manual run) is replaced by the final one, as
+#            the original scripts' 5-day re-fetch intends
 #            (price bars and options snapshots: history never rewritten)
 #   replace: the id's rows are replaced on save (small series that get revised)
 #   wide   : CSV layout was `date,<SERIES_ID>`; stored long as (series_id, date, value)
 DATASETS = {
-    'A. Bars/18. 1-Day Bars':               dict(table='prices_daily',       id='ticker',       mode='append'),
-    'A. Bars/08. 5-Minute Bars':            dict(table='prices_5min',        id='ticker',       mode='append'),
-    'A. Bars/05. 1-Minute Bars':            dict(table='prices_1min',        id='ticker',       mode='append'),
+    'A. Bars/18. 1-Day Bars':               dict(table='prices_daily',       id='ticker',       mode='append', overlap_days=7),
+    'A. Bars/08. 5-Minute Bars':            dict(table='prices_5min',        id='ticker',       mode='append', overlap_days=7),
+    'A. Bars/05. 1-Minute Bars':            dict(table='prices_1min',        id='ticker',       mode='append', overlap_days=7),
     'A.1. Options/18. 1-Day Bars':          dict(table='options_chain',      id='file_id',      mode='append'),
     'A.2. Volatility/18. 1-Day Bars':       dict(table='implied_volatility', id='ticker',       mode='append'),
     'B. Economic Data':                     dict(table='economic',           id='series_id',    mode='replace', wide=True),

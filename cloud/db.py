@@ -49,6 +49,7 @@ class Store:
         print(f'[db] remote = {self.remote_label}')
 
         self.touched = {}          # table -> set of ids written this run
+        self.overlap = {}          # table -> {id: cutoff}: remote rows after cutoff are replaced
         self.copied = set()        # tables copied into the work db
         self._ensure_remote_meta_tables()
 
@@ -208,6 +209,12 @@ class Store:
                 self.con.register('_ids', pd.DataFrame({'id': sorted(ids)}))
                 if spec['mode'] == 'append':
                     staged = f"_new_{table}"
+                    cut = self.overlap.get(table)
+                    if cut:   # rewritten recent days: drop the remote copies first
+                        self.con.register('_cut', pd.DataFrame({'id': list(cut), 'cutoff': list(cut.values())}))
+                        self.con.execute(f"DELETE FROM remote.{_q(table)} AS t USING _cut "
+                                         f"WHERE t.{idc} = _cut.id AND t.date > _cut.cutoff")
+                        self.con.unregister('_cut')
                     if self.local_exists(staged):
                         n = self.con.execute(f"SELECT count(*) FROM main.{_q(staged)}").fetchall()[0][0]
                         self.con.execute(f"INSERT INTO remote.{_q(table)} BY NAME SELECT * FROM main.{_q(staged)}")
@@ -225,6 +232,7 @@ class Store:
                 if spec['mode'] == 'append' and self.local_exists(f"_new_{table}"):
                     self.con.execute(f"DELETE FROM main.{_q('_new_' + table)}")
             self.touched = {}
+            self.overlap = {}
         return added
 
     def close(self):

@@ -165,17 +165,27 @@ def _write_dataset(store, spec, symbol, df):
                 con.execute(f"ALTER TABLE {_q(table)} ADD COLUMN {_q(c)} {typ}")
         if spec['mode'] == 'append':
             last = con.execute(f"SELECT max(date) FROM {_q(table)} WHERE {_q(idc)} = ?", [symbol]).fetchall()[0][0]
+            cutoff = None
             if last is not None:
-                rows = rows[rows['date'] > pd.Timestamp(last)]
+                cutoff = pd.Timestamp(last)
+                if spec.get('overlap_days'):
+                    # rewrite the recent days too (heals a partial intraday bar)
+                    cutoff = cutoff - pd.Timedelta(days=spec['overlap_days'])
+                rows = rows[rows['date'] > cutoff]
             if rows.empty:
                 return
             staged = f'_new_{table}'
-            con.register('_rows', rows)
             if not store.local_exists(staged):
                 con.execute(f"CREATE TABLE {_q(staged)} AS SELECT * FROM {_q(table)} LIMIT 0")
             for c in rows.columns:
                 if c not in store.local_columns(staged):
                     con.execute(f"ALTER TABLE {_q(staged)} ADD COLUMN {_q(c)} {store.local_columns(table)[c]}")
+            if cutoff is not None and spec.get('overlap_days'):
+                for t in (table, staged):
+                    con.execute(f"DELETE FROM {_q(t)} WHERE {_q(idc)} = ? AND date > ?", [symbol, cutoff])
+                prev = store.overlap.setdefault(table, {}).get(symbol)
+                store.overlap[table][symbol] = cutoff if prev is None else min(prev, cutoff)
+            con.register('_rows', rows)
             con.execute(f"INSERT INTO {_q(table)} BY NAME SELECT * FROM _rows")
             con.execute(f"INSERT INTO {_q(staged)} BY NAME SELECT * FROM _rows")
             con.unregister('_rows')

@@ -85,6 +85,8 @@ def main():
     memory = runtime.install(store, job, registry)
 
     timings, errors, rows_added = {}, {}, 0
+    if 'update' not in steps:
+        memory.widen()
     for step in steps:
         t0 = time.time()
         try:
@@ -109,6 +111,7 @@ def main():
             rows_added = store.sync()
             store.save_registry(memory.finalize())
             runtime.write_registry_snapshot(memory)
+            memory.widen()   # screeners/dashboard read the whole registry
 
     stats = LIMITERS.stats()
     store.save_usage(stats, job, run_id)

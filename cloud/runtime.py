@@ -240,6 +240,17 @@ class MemoryJSON:
             else:
                 self.tracker = data
 
+    def widen(self):
+        """After the update step: let later steps see every series.
+
+        The job's source filter only decides what gets updated. The screeners
+        read the registry too (the IV screeners list their tickers from the
+        options_chain entries), so they need the full registry."""
+        with self.lock:
+            self.finalize()
+            self.sources = None
+            self._view = None
+
     def finalize(self):
         with self.lock:
             if self._view is not None:

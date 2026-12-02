@@ -22,8 +22,11 @@ from . import settings
 
 OUT_DIR = settings.OUTPUTS_DIR / 'E. Research Data'
 
-# Days a series may lag before it counts as stale, by registry frequency.
-STALE_DAYS = {'daily': 5, 'weekly': 12, 'monthly': 50, 'quarterly': 130, 'annual': 400, 'yearly': 400}
+# Days a series' last observation may lag today before it counts as stale, by
+# registry frequency. Monthly/quarterly series are dated at the start of the
+# period and published weeks after it ends (October CPI is dated 10-01 and
+# released mid-November), so their limits include the period plus the lag.
+STALE_DAYS = {'daily': 5, 'weekly': 16, 'monthly': 80, 'quarterly': 200, 'annual': 550, 'yearly': 550}
 
 
 def _today():

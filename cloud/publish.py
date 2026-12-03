@@ -11,7 +11,8 @@ research/ (committed by the scheduled Claude write-ups)
   screeners/YYYY-MM-DD.md               screener report: the top names researched
 
 site/     (published to GitHub Pages, rebuilt each run from reports/ and research/)
-  index.html                 latest dashboard
+  index.html                 the tab shell: Dashboard / Market Commentary / Screener Reports
+  dashboard.html             latest dashboard
   commentary/                latest market commentary + every past one
   screener-reports/          latest screener report + every past one
   screeners/index.html       latest screener tables
@@ -73,14 +74,26 @@ DESCRIPTIONS = {
 
 # The site is one project with three tabs. Screener tables and History are
 # still published, linked from inside the tabs rather than from the bar.
-NAV = [('dashboard', 'index.html', 'Dashboard'), ('commentary', 'commentary/index.html', 'Market Commentary'),
-       ('screeners', 'screener-reports/index.html', 'Screener Reports')]
+# (outside the shell, a page's own tab bar opens the shell at that tab)
+NAV = [('dashboard', 'index.html#dashboard', 'Dashboard'), ('commentary', 'index.html#commentary', 'Market Commentary'),
+       ('screeners', 'index.html#screeners', 'Screener Reports')]
 TAB_CSS = ('.tabs{background:#333232;padding:0 24px;display:flex;align-items:flex-end;gap:4px;flex-wrap:wrap;'
            'font:15px -apple-system,Segoe UI,Arial,sans-serif;position:sticky;top:0;z-index:1000}'
            '.tabs .brand{color:#fff;font-weight:700;font-size:18px;margin-right:20px;padding:14px 0}'
            '.tabs a.tab{color:#ddd;text-decoration:none;padding:10px 16px;border-radius:6px 6px 0 0;margin-top:8px}'
            '.tabs a.tab:hover{color:#fff;background:#4a4848}'
-           '.tabs a.tab.on{background:#f7f7f7;color:#222;font-weight:600}')
+           '.tabs a.tab.on{background:#f7f7f7;color:#222;font-weight:600}'
+           'html.embedded nav.tabs{display:none}')
+
+# Pages shown inside the tab shell (site/index.html) hide their own tab bar and
+# hand every link to the shell, so the bar stays put and each tab keeps its place.
+EMBED_JS = ("<script>(function(){if(window.self===window.top)return;"
+            "document.documentElement.classList.add('embedded');"
+            "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');"
+            "if(!a||a.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey)return;"
+            "var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;"
+            "if(u.pathname===location.pathname&&u.hash)return;"
+            "e.preventDefault();window.parent.postMessage({mrNav:u.href},location.origin);});})();</script>")
 
 # write-ups committed by the scheduled Claude sessions: research/<kind>/YYYY-MM-DD.md
 RESEARCH = {
@@ -100,7 +113,7 @@ def _nav(prefix='', active=None):
 
 def _page(title, body, prefix='', active=None):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{html.escape(title)}</title><style>{CSS}{TAB_CSS}</style></head><body>{_nav(prefix, active)}<main>{body}</main></body></html>')
+            f'<title>{html.escape(title)}</title><style>{CSS}{TAB_CSS}</style>{EMBED_JS}</head><body>{_nav(prefix, active)}<main>{body}</main></body></html>')
 
 
 def _label(stem, date):
@@ -233,8 +246,62 @@ def manifest():
 
 
 def _inject_nav(page, prefix=''):
-    bar = f'<style>{TAB_CSS}</style>' + _nav(prefix, 'dashboard')
+    bar = f'<style>{TAB_CSS}</style>{EMBED_JS}' + _nav(prefix, 'dashboard')
     return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bar, page, count=1) if '<body' in page else bar + page
+
+
+SHELL = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Research</title>
+<style>__TABCSS__
+html,body{margin:0;height:100%;overflow:hidden;background:#f7f7f7}
+.tabs{position:fixed;left:0;right:0;top:0}
+.tabs .date{margin-left:auto;color:#bbb;font-size:13px;padding:14px 0}
+.tabs .date a{color:#bbb}
+.frames{position:fixed;top:var(--bar,50px);left:0;right:0;bottom:0}
+.frames iframe{border:0;width:100%;height:100%;display:none;background:#fff}
+.frames iframe.on{display:block}
+</style></head><body>
+<nav class="tabs" id="bar"><span class="brand">Market Research</span>
+<a class="tab" data-tab="dashboard" href="#dashboard">Dashboard</a>
+<a class="tab" data-tab="commentary" href="#commentary">Market Commentary</a>
+<a class="tab" data-tab="screeners" href="#screeners">Screener Reports</a>
+<span class="date">__DATE__ · <a href="history/index.html" data-tab="archive">Archive</a></span></nav>
+<div class="frames" id="frames"></div>
+<script>
+var HOME={dashboard:'dashboard.html',commentary:'commentary/index.html',screeners:'screener-reports/index.html',archive:'history/index.html'};
+var base=new URL('.',location.href), frames={}, current=null;
+function frame(tab){
+  if(!frames[tab]){var f=document.createElement('iframe');f.title=tab;f.src=HOME[tab];
+    document.getElementById('frames').appendChild(f);frames[tab]=f;}
+  return frames[tab];}
+function show(tab,url){
+  if(!HOME[tab])tab='dashboard';
+  var f=frame(tab);
+  if(url&&f.contentWindow&&f.src!==url){f.src=url;}
+  for(var k in frames)frames[k].classList.toggle('on',k===tab);
+  document.querySelectorAll('#bar a.tab').forEach(function(a){a.classList.toggle('on',a.dataset.tab===tab);});
+  current=tab;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);}
+function route(href){
+  var u=new URL(href,location.href);
+  if(u.origin!==location.origin||u.pathname.indexOf(base.pathname)!==0){window.open(u.href,'_blank');return;}
+  var rel=u.pathname.slice(base.pathname.length);
+  if(rel===''||rel==='index.html')return show(HOME[u.hash.slice(1)]?u.hash.slice(1):'dashboard');
+  if(rel==='dashboard.html')return show('dashboard',u.href);
+  if(rel.indexOf('commentary/')===0)return show('commentary',u.href);
+  if(rel.indexOf('screener-reports/')===0)return show('screeners',u.href);
+  frame(current||'dashboard').src=u.href;}
+document.getElementById('bar').addEventListener('click',function(e){
+  var a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();show(a.dataset.tab);});
+window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.mrNav)route(e.data.mrNav);});
+window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
+function size(){document.documentElement.style.setProperty('--bar',document.getElementById('bar').offsetHeight+'px');}
+window.addEventListener('resize',size);size();
+show((location.hash||'#dashboard').slice(1));
+</script></body></html>"""
+
+
+def shell_page(date):
+    return SHELL.replace('__TABCSS__', TAB_CSS).replace('__DATE__', html.escape(f'Latest: {date}' if date else ''))
 
 
 _REC = {'bullish': 'rec-up', 'follow the trend': 'rec-up', 'bearish': 'rec-down',
@@ -298,9 +365,11 @@ def build_site(m):
     latest_dash = next((d['date'] for d in days if d['dashboard']), None)
     if latest_dash:
         page = gzip.open(settings.REPORTS_DIR / latest_dash / 'dashboard.html.gz', 'rt', encoding='utf-8').read()
-        (site / 'index.html').write_text(_inject_nav(page), encoding='utf-8')
+        (site / 'dashboard.html').write_text(_inject_nav(page), encoding='utf-8')
     else:
-        (site / 'index.html').write_text(_page('Market Research', '<p>No dashboard yet.</p>'), encoding='utf-8')
+        (site / 'dashboard.html').write_text(_page('Market Research', '<p>No dashboard yet.</p>', '', 'dashboard'),
+                                             encoding='utf-8')
+    (site / 'index.html').write_text(shell_page(latest_dash), encoding='utf-8')
 
     latest_scr = next((d['date'] for d in days if d['screeners']), None)
     if latest_scr:
@@ -339,7 +408,7 @@ def build_site(m):
     (site / 'history' / 'index.html').write_text(_page('History', body, '../'), encoding='utf-8')
 
     research = build_research(site, reports)
-    site_m = dict(m, research=research, latest_dashboard=f'index.html' if latest_dash else None,
+    site_m = dict(m, research=research, latest_dashboard='dashboard.html' if latest_dash else None,
                   dashboard_date=latest_dash, screeners_date=latest_scr,
                   latest_screeners='screeners/index.html' if latest_scr else None)
     (site / 'manifest.json').write_text(json.dumps(site_m, indent=2), encoding='utf-8')

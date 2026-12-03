@@ -6,7 +6,7 @@ name: Publish site (write-ups)
 on:
   push:
     branches: [main]
-    paths: ['research/**', 'cloud/publish.py']
+    paths: ['research/**', 'cloud/publish.py', 'cloud/restyle.py', 'cloud/site_assets/**']
   workflow_dispatch:
 
 concurrency:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pandas numpy markdown
+      - run: pip install pandas numpy markdown beautifulsoup4
       - run: python -m cloud.publish --site-only
       - uses: actions/upload-pages-artifact@v3
         with:

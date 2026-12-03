@@ -31,34 +31,88 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import settings
+from . import restyle, settings
 
 KEEP_DASHBOARDS = 30          # dashboards kept uncompressed on the site (6 MB each)
 DATE_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})_')
 
-CSS = """
-:root{--ink:#04080F;--muted:#5b6170;--line:#e3e6ea;--accent:#8A4F7D;--bg:#fafafa;--up:#2e7d4f;--down:#BB4430}
-*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:#333232;color:#fff;padding:14px 24px;display:flex;gap:24px;align-items:baseline;flex-wrap:wrap}
-header h1{font-size:18px;margin:0}header a{color:#fff;opacity:.85;text-decoration:none}header a:hover{opacity:1;text-decoration:underline}
-main{max-width:1200px;margin:0 auto;padding:24px}
-nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}nav.toc a{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;color:var(--ink);text-decoration:none}
-section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-bottom:20px}
-section h2{margin:0 0 4px;font-size:17px;color:var(--accent)}section p.desc{margin:0 0 12px;color:var(--muted)}
-details{margin:10px 0}summary{cursor:pointer;font-weight:600}summary .n{color:var(--muted);font-weight:400}
-.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
-th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{background:#f3f1f4;position:sticky;top:0}td:first-child,th:first-child{text-align:left}
-td.neg{color:var(--down)}td.pos{color:var(--up)}
-ul.dates{columns:3;list-style:none;padding:0}ul.dates li{margin:2px 0}
-article{background:#fff;border:1px solid var(--line);border-radius:8px;padding:28px 36px;max-width:860px;margin:0 auto 24px;font-size:15px;line-height:1.65}
-article h1{font-size:26px;margin:0 0 6px}article h2{font-size:19px;color:var(--accent);margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
-article h3{font-size:16px;margin:20px 0 6px}article table{font-size:13px}article td,article th{white-space:normal}
-article blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:#f7f4f7;color:#333}
-article a{color:#2F5CFF}.rec-up{color:var(--up);font-weight:700}.rec-down{color:var(--down);font-weight:700}.rec-flat{color:#7a6f5d;font-weight:700}
-.archive{max-width:860px;margin:0 auto}.archive h2{font-size:16px}
-.note{color:var(--muted);font-size:12px}
-"""
+# The site: a landing hero (Kokonut UI caustics) with three tabs, Dashboard,
+# Commentary and Screeners, that fade between panels on one page (index.html).
+# Screener tables, History and dated write-ups are inner pages sharing the bar.
+# Styles, scripts and fonts live in cloud/site_assets/ and are copied to assets/.
+ASSETS = Path(__file__).parent / 'site_assets'
+TABS = [('dashboard', 'Dashboard'), ('commentary', 'Commentary'), ('screeners', 'Screeners')]
+LEDE = 'Daily market dashboard, commentary and screener research, refreshed automatically every weekday.'
+THEME_INIT = ("<script>try{document.documentElement.dataset.theme=localStorage.getItem('mr-theme')||'dark'}"
+              "catch(e){document.documentElement.dataset.theme='dark'}</script>")
+THEME_BTN = ('<button class="theme-btn" id="theme" type="button" aria-label="Switch light or dark mode">'
+             '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+             'stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+             '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+             '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>')
+
+
+def _head(title, prefix=''):
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{html.escape(title)}</title>{THEME_INIT}'
+            f'<link rel="preload" href="{prefix}assets/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>'
+            f'<link rel="stylesheet" href="{prefix}assets/site.css"></head>')
+
+
+def _seg(prefix='', active=None, home=False, shadow=False):
+    links = ''.join(f'<a href="{"#" + key if home else prefix + "index.html#" + key}"{" data-tab=" + chr(34) + key + chr(34) if home else ""}'
+                    f' role="tab" class="{"on" if key == active else ""}">{label}</a>' for key, label in TABS)
+    return f'<nav class="seg" role="tablist"{" data-shadow=" + chr(34) + "box" + chr(34) if shadow else ""}><span class="ind"></span>{links}</nav>'
+
+
+def _topbar(prefix='', active=None, home=False):
+    return f'<header class="topbar"><a class="brand" href="{prefix}index.html">Market Research</a>{_seg(prefix, active, home)}</header>'
+
+
+def _page(title, body, prefix='', active=None, extra=''):
+    return (_head(f'{title} · Market Research', prefix) + f'<body class="page">{THEME_BTN}{_topbar(prefix, active)}'
+            f'<main>{body}</main>{extra}<script src="{prefix}assets/site.js"></script></body></html>')
+
+
+def _dashboard_page(page, prefix, title):
+    """A dated dashboard as an inner page, with charts redrawn by bk.js."""
+    markup, specs = restyle.convert(page)
+    extra = restyle.specs_script(specs) + f'<script src="{prefix}assets/bk.js"></script>'
+    return _page(title, f'<div class="dash">{markup}</div>', prefix, 'dashboard', extra)
+
+
+def _root_links(fragment, folder):
+    """Rewrite relative links in a write-up from its folder (commentary/...) to the site root."""
+    import posixpath
+
+    def fix(mt):
+        href = mt.group(2)
+        if re.match(r'^(?:[a-z]+:|#|/)', href):
+            return mt.group(0)
+        return mt.group(1) + posixpath.normpath(posixpath.join(folder, href)) + mt.group(3)
+    return re.sub(r'(href=")([^"]+)(")', fix, fragment)
+
+
+def home_page(dash_date, dash, panels, latest):
+    """index.html: hero, then the three panels. dash = (markup, specs) or None."""
+    words = ''.join(f'<span data-shadow="text">{w}</span>{" " if i == 0 else ""}' for i, w in enumerate(('Market', 'Research')))
+    eyebrow = f'Data as of {dash_date}' if dash_date else 'Daily research'
+    if dash:
+        dash_panel = f'<div class="dash">{dash[0]}</div>'
+        charts = restyle.specs_script(dash[1]) + '<script src="assets/bk.js"></script>'
+    else:
+        dash_panel, charts = '<div class="prose"><article><h1>Dashboard</h1><p>No dashboard yet.</p></article></div>', ''
+    return (_head('Market Research') +
+            f'<body class="home" data-commentary="{latest.get("commentary") or ""}" data-screeners="{latest.get("screeners") or ""}">'
+            f'{THEME_BTN}{_topbar("", "dashboard", home=True)}'
+            '<section class="hero" data-caustics><canvas aria-hidden="true"></canvas><div class="hero-in">'
+            f'<div class="eyebrow">{html.escape(eyebrow)}</div><h1>{words}</h1><p class="lede">{LEDE}</p>'
+            f'{_seg("", "dashboard", home=True, shadow=True)}</div><a class="hint" href="#content">Scroll down</a></section>'
+            '<div class="band" aria-hidden="true"></div><main id="content">'
+            f'<section class="panel on" id="p-dashboard" role="tabpanel">{dash_panel}</section>'
+            f'<section class="panel" id="p-commentary" role="tabpanel"><div class="prose commentary">{panels["commentary"]}</div></section>'
+            f'<section class="panel" id="p-screeners" role="tabpanel"><div class="prose screeners">{panels["screeners"]}</div></section>'
+            f'</main>{charts}<script src="assets/caustics.js"></script><script src="assets/site.js"></script></body></html>')
 
 DESCRIPTIONS = {
     '01. Momentum': 'Stocks at or near their 52-week high or low. A breakout is within 0.5% of the high/low on 1.2x normal volume; "near" is within 5%.',
@@ -72,30 +126,6 @@ DESCRIPTIONS = {
 }
 
 
-# The site is one project with three tabs. Screener tables and History are
-# still published, linked from inside the tabs rather than from the bar.
-# (outside the shell, a page's own tab bar opens the shell at that tab)
-NAV = [('dashboard', 'index.html#dashboard', 'Dashboard'), ('commentary', 'index.html#commentary', 'Market Commentary'),
-       ('screeners', 'index.html#screeners', 'Screener Reports')]
-TAB_CSS = ('.tabs{background:#333232;padding:0 24px;display:flex;align-items:flex-end;gap:4px;flex-wrap:wrap;'
-           'font:15px -apple-system,Segoe UI,Arial,sans-serif;position:sticky;top:0;z-index:1000}'
-           '.tabs .brand{color:#fff;font-weight:700;font-size:18px;margin-right:20px;padding:14px 0}'
-           '.tabs a.tab{color:#ddd;text-decoration:none;padding:10px 16px;border-radius:6px 6px 0 0;margin-top:8px}'
-           '.tabs a.tab:hover{color:#fff;background:#4a4848}'
-           '.tabs a.tab.on{background:#f7f7f7;color:#222;font-weight:600}'
-           'html.embedded nav.tabs{display:none}')
-
-# Pages shown inside the tab shell (site/index.html) hide their own tab bar and
-# hand every link to the shell, so the bar stays put and each tab keeps its place.
-EMBED_JS = ("<script>(function(){if(window.self===window.top)return;"
-            "document.documentElement.classList.add('embedded');"
-            "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');"
-            "if(!a||a.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey)return;"
-            "var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;"
-            "if(u.pathname===location.pathname&&u.hash)return;"
-            "e.preventDefault();window.parent.postMessage({mrNav:u.href},location.origin);});})();</script>")
-
-# write-ups committed by the scheduled Claude sessions: research/<kind>/YYYY-MM-DD.md
 RESEARCH = {
     'commentary': dict(src='commentary', site='commentary', title='Market Commentary',
                        blurb='A daily read of the dashboard: what moved, why, and what it means for positioning.'),
@@ -103,17 +133,6 @@ RESEARCH = {
                       blurb="The day's screener names, researched: what's driving each move and a call on it."),
 }
 RESEARCH_DIR = settings.REPO_ROOT / 'research'
-
-
-def _nav(prefix='', active=None):
-    links = ''.join(f'<a class="tab{" on" if key == active else ""}" href="{prefix}{href}">{label}</a>'
-                    for key, href, label in NAV)
-    return f'<nav class="tabs"><span class="brand">Market Research</span>{links}</nav>'
-
-
-def _page(title, body, prefix='', active=None):
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{html.escape(title)}</title><style>{CSS}{TAB_CSS}</style>{EMBED_JS}</head><body>{_nav(prefix, active)}<main>{body}</main></body></html>')
 
 
 def _label(stem, date):
@@ -245,65 +264,6 @@ def manifest():
     return m
 
 
-def _inject_nav(page, prefix=''):
-    bar = f'<style>{TAB_CSS}</style>{EMBED_JS}' + _nav(prefix, 'dashboard')
-    return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bar, page, count=1) if '<body' in page else bar + page
-
-
-SHELL = """<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Research</title>
-<style>__TABCSS__
-html,body{margin:0;height:100%;overflow:hidden;background:#f7f7f7}
-.tabs{position:fixed;left:0;right:0;top:0}
-.tabs .date{margin-left:auto;color:#bbb;font-size:13px;padding:14px 0}
-.tabs .date a{color:#bbb}
-.frames{position:fixed;top:var(--bar,50px);left:0;right:0;bottom:0}
-.frames iframe{border:0;width:100%;height:100%;display:none;background:#fff}
-.frames iframe.on{display:block}
-</style></head><body>
-<nav class="tabs" id="bar"><span class="brand">Market Research</span>
-<a class="tab" data-tab="dashboard" href="#dashboard">Dashboard</a>
-<a class="tab" data-tab="commentary" href="#commentary">Market Commentary</a>
-<a class="tab" data-tab="screeners" href="#screeners">Screener Reports</a>
-<span class="date">__DATE__ · <a href="history/index.html" data-tab="archive">Archive</a></span></nav>
-<div class="frames" id="frames"></div>
-<script>
-var HOME={dashboard:'dashboard.html',commentary:'commentary/index.html',screeners:'screener-reports/index.html',archive:'history/index.html'};
-var base=new URL('.',location.href), frames={}, current=null;
-function frame(tab){
-  if(!frames[tab]){var f=document.createElement('iframe');f.title=tab;f.src=HOME[tab];
-    document.getElementById('frames').appendChild(f);frames[tab]=f;}
-  return frames[tab];}
-function show(tab,url){
-  if(!HOME[tab])tab='dashboard';
-  var f=frame(tab);
-  if(url&&f.contentWindow&&f.src!==url){f.src=url;}
-  for(var k in frames)frames[k].classList.toggle('on',k===tab);
-  document.querySelectorAll('#bar a.tab').forEach(function(a){a.classList.toggle('on',a.dataset.tab===tab);});
-  current=tab;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);}
-function route(href){
-  var u=new URL(href,location.href);
-  if(u.origin!==location.origin||u.pathname.indexOf(base.pathname)!==0){window.open(u.href,'_blank');return;}
-  var rel=u.pathname.slice(base.pathname.length);
-  if(rel===''||rel==='index.html')return show(HOME[u.hash.slice(1)]?u.hash.slice(1):'dashboard');
-  if(rel==='dashboard.html')return show('dashboard',u.href);
-  if(rel.indexOf('commentary/')===0)return show('commentary',u.href);
-  if(rel.indexOf('screener-reports/')===0)return show('screeners',u.href);
-  frame(current||'dashboard').src=u.href;}
-document.getElementById('bar').addEventListener('click',function(e){
-  var a=e.target.closest('a[data-tab]');if(!a)return;e.preventDefault();show(a.dataset.tab);});
-window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.mrNav)route(e.data.mrNav);});
-window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
-function size(){document.documentElement.style.setProperty('--bar',document.getElementById('bar').offsetHeight+'px');}
-window.addEventListener('resize',size);size();
-show((location.hash||'#dashboard').slice(1));
-</script></body></html>"""
-
-
-def shell_page(date):
-    return SHELL.replace('__TABCSS__', TAB_CSS).replace('__DATE__', html.escape(f'Latest: {date}' if date else ''))
-
-
 _REC = {'bullish': 'rec-up', 'follow the trend': 'rec-up', 'bearish': 'rec-down',
         'fade the move': 'rec-down', 'watch & hold': 'rec-flat', 'watch &amp; hold': 'rec-flat'}
 
@@ -333,6 +293,8 @@ def research_reports():
 
 
 def build_research(site, reports):
+    """Dated pages for each write-up; returns ({kind: [dates]}, {kind: latest markup for the home panel})."""
+    panels = {}
     for kind, spec in RESEARCH.items():
         out = site / spec['site']
         out.mkdir(parents=True, exist_ok=True)
@@ -341,17 +303,20 @@ def build_research(site, reports):
         archive_html = (f'<div class="archive"><h2>All {spec["title"].lower()}</h2><ul class="dates">{archive_list}</ul>'
                         '<p class="note">Past dashboards and the raw screener tables are in the '
                         '<a href="../history/index.html">archive</a>.</p></div>' if items else '')
+        wrap = 'prose commentary' if kind == 'commentary' else 'prose'
         for date, path in items:
-            body = f'<article>{_md(path.read_text(encoding="utf-8"))}</article>' + archive_html
+            body = f'<div class="{wrap}"><article>{_md(path.read_text(encoding="utf-8"))}</article>{archive_html}</div>'
             (out / f'{date}.html').write_text(_page(f'{spec["title"]} {date}', body, '../', kind), encoding='utf-8')
         if items:
-            latest = (out / f'{items[0][0]}.html').read_text(encoding='utf-8')
-            (out / 'index.html').write_text(latest, encoding='utf-8')
+            latest = f'<article>{_md(items[0][1].read_text(encoding="utf-8"))}</article>{archive_html}'
+            (out / 'index.html').write_text((out / f'{items[0][0]}.html').read_text(encoding='utf-8'), encoding='utf-8')
         else:
-            body = (f'<article><h1>{spec["title"]}</h1><p>{html.escape(spec["blurb"])}</p>'
-                    '<p class="note">The first one is published after the next daily run.</p></article>')
-            (out / 'index.html').write_text(_page(spec['title'], body, '../', kind), encoding='utf-8')
-    return {k: [d for d, _ in v] for k, v in reports.items()}
+            latest = (f'<article><h1>{spec["title"]}</h1><p>{html.escape(spec["blurb"])}</p>'
+                      '<p class="note">The first one is published after the next daily run.</p></article>')
+            (out / 'index.html').write_text(_page(spec['title'], f'<div class="{wrap}">{latest}</div>', '../', kind),
+                                            encoding='utf-8')
+        panels[kind] = _root_links(latest, spec['site'])
+    return {k: [d for d, _ in v] for k, v in reports.items()}, panels
 
 
 def build_site(m):
@@ -362,14 +327,16 @@ def build_site(m):
     (site / 'history').mkdir()
     days = m['days']
 
+    shutil.copytree(ASSETS, site / 'assets')
     latest_dash = next((d['date'] for d in days if d['dashboard']), None)
+    dash = None
     if latest_dash:
         page = gzip.open(settings.REPORTS_DIR / latest_dash / 'dashboard.html.gz', 'rt', encoding='utf-8').read()
-        (site / 'dashboard.html').write_text(_inject_nav(page), encoding='utf-8')
-    else:
-        (site / 'dashboard.html').write_text(_page('Market Research', '<p>No dashboard yet.</p>', '', 'dashboard'),
-                                             encoding='utf-8')
-    (site / 'index.html').write_text(shell_page(latest_dash), encoding='utf-8')
+        dash = restyle.convert(page)
+    # old links to dashboard.html land on the Dashboard tab
+    (site / 'dashboard.html').write_text('<!doctype html><meta charset="utf-8"><title>Market Research</title>'
+                                         '<meta http-equiv="refresh" content="0; url=index.html#dashboard">'
+                                         '<a href="index.html#dashboard">Dashboard</a>', encoding='utf-8')
 
     latest_scr = next((d['date'] for d in days if d['screeners']), None)
     if latest_scr:
@@ -393,7 +360,7 @@ def build_site(m):
             shutil.copytree(src / 'screeners', day_dir / 'screeners')
         if d['dashboard'] and i < KEEP_DASHBOARDS:
             page = gzip.open(src / 'dashboard.html.gz', 'rt', encoding='utf-8').read()
-            (day_dir / 'dashboard.html').write_text(_inject_nav(page, '../../'), encoding='utf-8')
+            (day_dir / 'dashboard.html').write_text(_dashboard_page(page, '../../', f'Dashboard {d["date"]}'), encoding='utf-8')
             links.insert(0, f'<a href="{d["date"]}/dashboard.html">dashboard</a>')
         elif d['dashboard']:
             links.insert(0, f'<span class="note">dashboard in repo: reports/{d["date"]}/dashboard.html.gz</span>')
@@ -407,7 +374,9 @@ def build_site(m):
             f'<ul class="dates" style="columns:2">{"".join(items)}</ul>')
     (site / 'history' / 'index.html').write_text(_page('History', body, '../'), encoding='utf-8')
 
-    research = build_research(site, reports)
+    research, panels = build_research(site, reports)
+    latest = {k: (v or [None])[0] for k, v in research.items()}
+    (site / 'index.html').write_text(home_page(latest_dash, dash, panels, latest), encoding='utf-8')
     site_m = dict(m, research=research, latest_dashboard='dashboard.html' if latest_dash else None,
                   dashboard_date=latest_dash, screeners_date=latest_scr,
                   latest_screeners='screeners/index.html' if latest_scr else None)

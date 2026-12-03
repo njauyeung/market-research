@@ -4,13 +4,15 @@ The data pipeline, screeners and dashboard behind my financial research. GitHub 
 
 ## What the site shows
 
-One site, three tabs:
+One page (`index.html`): a landing hero, then three tabs that fade between panels. The tabs stay pinned at the top once you scroll, and a switch in the top-right corner flips light and dark.
 
 | Tab | What's on it |
 |---|---|
-| **Dashboard** (`index.html`) | The latest daily dashboard built by the Python pipeline: macro (GDP, labour, housing, liquidity, rates, consumer), equities, commodities and curve spreads, plus screener highlights |
-| **Market Commentary** (`commentary/`) | A daily written read of the dashboard (what moved, why, what it means), researched and written by Claude each morning, with every past edition listed below it |
-| **Screener Reports** (`screener-reports/`) | The day's top screener names, researched by Claude: catalyst, deeper dive and a call on each, with every past report listed below it |
+| **Dashboard** | The latest daily dashboard built by the Python pipeline: macro (GDP, labour, housing, liquidity, rates, consumer), equities, commodities and curve spreads, plus screener highlights |
+| **Commentary** (`commentary/` for past editions) | A daily written read of the dashboard (what moved, why, what it means), researched and written by Claude each morning, with every past edition listed below it |
+| **Screeners** (`screener-reports/` for past reports) | The day's top screener names, researched by Claude: catalyst, deeper dive and a call on each, with every past report listed below it |
+
+**How the page is built.** `cloud/publish.py` assembles it; `cloud/restyle.py` takes the dashboard the original scripts write (unchanged in `reports/`) and swaps each Plotly chart for its data, which `cloud/site_assets/bk.js` draws as plain SVG in the style of [Bklit UI](https://bklit.com/charts) (no chart library). The hero background is a port of Kokonut UI's Caustics Background (`site_assets/caustics.js`, MIT). Fonts are Satoshi (everything) and Switzer (Commentary), self-hosted from `njauyeung/ui-ux-library`.
 
 Also published, linked from inside the tabs: the raw screener tables (`screeners/`), the archive of past days (`history/`), and `manifest.json` / `latest.json`, a machine-readable index for agents.
 

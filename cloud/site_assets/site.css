@@ -30,23 +30,21 @@ body.scrolled .theme-btn,body.page .theme-btn{color:var(--fg);border-color:var(-
 .theme-btn svg{width:17px;height:17px}
 .theme-btn .sun{display:none}[data-theme=light] .theme-btn .sun{display:block}[data-theme=light] .theme-btn .moon{display:none}
 
-/* ── segmented tabs (hero and bar) ── */
-.seg{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line)}
-.seg a{position:relative;z-index:1;padding:9px 20px;border-radius:999px;color:var(--hero-muted);text-decoration:none;font-weight:500;
-  font-size:15px;white-space:nowrap;transition:color .25s}
-.seg a:hover{color:var(--hero-ink)}
-.seg a.on{color:var(--water)}
-.seg .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--hero-ink);
+/* ── tabs: words with a sliding underline (hero and bar) ── */
+.seg{position:relative;display:inline-flex;gap:34px}
+.seg a{padding:8px 0;color:var(--hero-muted);text-decoration:none;font-weight:500;font-size:18px;white-space:nowrap;transition:color .25s}
+.seg a:hover,.seg a.on{color:var(--hero-ink)}
+.seg .ind{position:absolute;bottom:0;left:0;width:0;height:2px;border-radius:2px;background:var(--hero-ink);
   transition:transform .35s cubic-bezier(.3,.7,.2,1),width .35s cubic-bezier(.3,.7,.2,1)}
-.topbar .seg{background:var(--card-2);border-color:var(--border)}
-.topbar .seg a{padding:6px 16px;font-size:14px;color:var(--muted)}
-.topbar .seg a:hover{color:var(--fg)}
-.topbar .seg a.on{color:var(--bg)}
-.topbar .seg .ind{background:var(--fg)}
+.topbar .seg{gap:28px;height:100%;align-items:center}
+.topbar .seg a{padding:17px 0;font-size:14.5px;color:var(--muted)}
+.topbar .seg a:hover,.topbar .seg a.on{color:var(--fg)}
+.topbar .seg .ind{background:var(--accent)}
+[data-theme=light] .topbar .seg .ind{background:var(--chart-1)}
 
 /* ── top bar: appears once the hero tabs scroll away; always on for inner pages ── */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:50;height:var(--bar);display:flex;align-items:center;justify-content:center;
-  background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--border);
+  background:var(--bg);border-bottom:1px solid var(--border);
   transform:translateY(-101%);transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 body.scrolled .topbar,body.page .topbar{transform:none}
 .topbar .brand{position:absolute;left:20px;font-weight:700;font-size:16px;letter-spacing:-.02em;color:var(--fg);text-decoration:none}
@@ -202,9 +200,11 @@ svg.anim .bk-end{opacity:0;animation:bkfade .3s .9s forwards}
 @media (max-width:720px){
   .band{height:17svh}
   .topbar .brand{display:none}
-  .topbar{justify-content:flex-start;padding-left:12px}
-  .topbar .seg a{padding:6px 12px;font-size:13.5px}
-  .hero .seg a{padding:8px 14px;font-size:14px}
+  .topbar{justify-content:flex-start;padding-left:16px}
+  .topbar .seg{gap:20px}
+  .topbar .seg a{font-size:14px}
+  .hero .seg{gap:22px}
+  .hero .seg a{font-size:16px}
   .hero .hint{right:20px}
   .dash nav.toc{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
   .dash .section,.dash>header{padding-left:16px;padding-right:16px}

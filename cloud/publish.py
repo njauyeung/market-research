@@ -107,7 +107,7 @@ def home_page(dash_date, dash, panels, latest):
             f'{THEME_BTN}{_topbar("", "dashboard", home=True)}'
             '<section class="hero" data-caustics><canvas aria-hidden="true"></canvas><div class="hero-in">'
             f'<div class="eyebrow">{html.escape(eyebrow)}</div><h1>{words}</h1><p class="lede">{LEDE}</p>'
-            f'{_seg("", "dashboard", home=True, shadow=True)}</div><a class="hint" href="#content">Scroll down</a></section>'
+            f'{_seg("", "dashboard", home=True)}</div><a class="hint" href="#content">Scroll down</a></section>'
             '<div class="band" aria-hidden="true"></div><main id="content">'
             f'<section class="panel on" id="p-dashboard" role="tabpanel">{dash_panel}</section>'
             f'<section class="panel" id="p-commentary" role="tabpanel"><div class="prose commentary">{panels["commentary"]}</div></section>'

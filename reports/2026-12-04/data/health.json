@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T06:41:34+00:00",
+ "generated": "2026-12-04T17:32:44+00:00",
  "stale_dashboard_symbols": [],
  "sources": {
   "bls": {
@@ -130,8 +130,8 @@
    "pct_stale": 100.0
   },
   "yahoo": {
-   "series": 7948,
-   "stale": 884,
+   "series": 7949,
+   "stale": 880,
    "never": 0,
    "examples": [
     "AAM (2026-02-04)",
@@ -147,6 +147,17 @@
   }
  },
  "recent_runs": [
+  {
+   "run_id": "20261204T162604Z-daily-444c87",
+   "job": "daily",
+   "started_at": "2026-12-04T16:26:04.337",
+   "finished_at": "2026-12-04T17:32:37.296",
+   "status": "ok",
+   "series_attempted": 8972,
+   "series_skipped_budget": 0,
+   "rows_added": 1177255,
+   "details": "{\"timings\": {\"update\": 3348.3, \"repair\": 5.2, \"quote_test\": 26.4, \"screeners\": 571.7, \"dashboard\": 16.7, \"research_data\": 12.4}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 12953, \"throttled\": 7397, \"wait_seconds\": 7622.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cftc\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 12.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 20.4, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 148, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 75, \"throttled\": 73, \"wait_seconds\": 861.3, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": {\"tickers_with_holes\": 7, \"tickers_done\": 7, \"tickers_left\": 0, \"sessions_missing\": 10, \"sessions_filled\": 0, \"rows_synced\": 0, \"fetch_errors\": 0, \"minutes\": 0.1}}"
+  },
   {
    "run_id": "20261204T051123Z-daily-8c591a",
    "job": "daily",
@@ -201,17 +212,6 @@
    "series_skipped_budget": 0,
    "rows_added": 0,
    "details": "{\"timings\": {\"screeners\": 279.1, \"dashboard\": 10.9, \"research_data\": 7.0}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 6, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
-  },
-  {
-   "run_id": "20261202T204452Z-daily-f1a8d7",
-   "job": "daily",
-   "started_at": "2026-12-02T20:44:52.537",
-   "finished_at": "2026-12-02T20:50:29.467",
-   "status": "ok",
-   "series_attempted": 0,
-   "series_skipped_budget": 0,
-   "rows_added": 0,
-   "details": "{\"timings\": {\"screeners\": 314.2, \"dashboard\": 11.9, \"research_data\": 7.3}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 6, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": []}"
   }
  ]
 }

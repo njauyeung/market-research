@@ -1,6 +1,6 @@
 {
- "as_of_file": "2026-12-03",
- "source_file": "2026-12-03_daily_dashboard.html",
+ "as_of_file": "2026-12-04",
+ "source_file": "2026-12-04_daily_dashboard.html",
  "sections": {
   "gdp": {
    "title": "GDP",
@@ -32,10 +32,10 @@
     {
      "label": "Nonfarm Payrolls",
      "series_id": "PAYEMS",
-     "value": "159,293",
-     "delta": "\u25b2 249",
-     "direction": "bullish",
-     "meta": "PAYEMS \u00b7 000s, Seasonally Adjusted \u00b7 as of 2026-10-01"
+     "value": "159,209",
+     "delta": "\u25bc 84",
+     "direction": "bearish",
+     "meta": "PAYEMS \u00b7 000s, Seasonally Adjusted \u00b7 as of 2026-11-01"
     },
     {
      "label": "Initial Jobless Claims",
@@ -56,10 +56,10 @@
     {
      "label": "Labor Participation Rate",
      "series_id": "CIVPART",
-     "value": "61.9",
-     "delta": "\u25b2 0.1",
-     "direction": "bullish",
-     "meta": "CIVPART \u00b7 Percent (%) \u00b7 as of 2026-10-01"
+     "value": "61.8",
+     "delta": "\u25bc 0.1",
+     "direction": "bearish",
+     "meta": "CIVPART \u00b7 Percent (%) \u00b7 as of 2026-11-01"
     },
     {
      "label": "Job Openings (JOLTS)",
@@ -174,17 +174,17 @@
      "label": "High-Yield OAS",
      "series_id": "BAMLH0A0HYM2",
      "value": "3.48%",
-     "delta": "\u25bc 0.03%",
-     "direction": "bullish",
-     "meta": "BAMLH0A0HYM2 \u00b7 Percent (%) \u00b7 as of 2026-12-02"
+     "delta": "\u25ac 0.00%",
+     "direction": "neutral",
+     "meta": "BAMLH0A0HYM2 \u00b7 Percent (%) \u00b7 as of 2026-12-03"
     },
     {
      "label": "Investment-Grade OAS",
      "series_id": "BAMLC0A0CM",
-     "value": "0.94%",
+     "value": "0.93%",
      "delta": "\u25bc 0.01%",
      "direction": "bullish",
-     "meta": "BAMLC0A0CM \u00b7 Percent (%) \u00b7 as of 2026-12-02"
+     "meta": "BAMLC0A0CM \u00b7 Percent (%) \u00b7 as of 2026-12-03"
     }
    ],
    "subsections": []
@@ -259,34 +259,34 @@
     {
      "label": "S&P 500 (SPY)",
      "series_id": "SPY",
-     "value": "739.18",
-     "delta": "\u25b2 0.32",
-     "direction": "bullish",
-     "meta": "SPY \u00b7 as of 2026-12-03"
+     "value": "731.21",
+     "delta": "\u25bc 7.97",
+     "direction": "bearish",
+     "meta": "SPY \u00b7 as of 2026-12-04"
     },
     {
      "label": "Equal-Weight S&P 500 (RSP)",
      "series_id": "RSP",
-     "value": "219.94",
-     "delta": "\u25b2 0.32",
+     "value": "220.67",
+     "delta": "\u25b2 0.73",
      "direction": "bullish",
-     "meta": "RSP \u00b7 as of 2026-12-03"
+     "meta": "RSP \u00b7 as of 2026-12-04"
     },
     {
      "label": "VIX",
      "series_id": "^VIX",
-     "value": "18.46",
-     "delta": "\u25b2 0.08",
+     "value": "20.71",
+     "delta": "\u25b2 2.25",
      "direction": "bullish",
-     "meta": "^VIX \u00b7 as of 2026-12-03"
+     "meta": "^VIX \u00b7 as of 2026-12-04"
     },
     {
      "label": "VVIX",
      "series_id": "^VVIX",
-     "value": "88.18",
-     "delta": "\u25b2 1.23",
+     "value": "96.17",
+     "delta": "\u25b2 7.99",
      "direction": "bullish",
-     "meta": "^VVIX \u00b7 as of 2026-12-03"
+     "meta": "^VVIX \u00b7 as of 2026-12-04"
     }
    ],
    "subsections": []
@@ -348,10 +348,10 @@
       {
        "label": "Aluminum",
        "series_id": "ALI=F",
-       "value": "2,933.5",
-       "delta": "\u25b2 62.2",
-       "direction": "bullish",
-       "meta": "ALI=F \u00b7 $/tonne, front month \u00b7 as of 2026-12-03"
+       "value": "2,879.2",
+       "delta": "\u25bc 54.2",
+       "direction": "bearish",
+       "meta": "ALI=F \u00b7 $/tonne, front month \u00b7 as of 2026-12-04"
       }
      ],
      "table_rows": 22
@@ -400,7 +400,7 @@
        "meta": "NG=F \u00b7 $/MMBtu, front month \u00b7 as of 2026-12-04"
       }
      ],
-     "table_rows": 32
+     "table_rows": 33
     },
     {
      "title": "Agriculture",
@@ -408,66 +408,66 @@
       {
        "label": "Live Cattle",
        "series_id": "LE=F",
-       "value": "220.80",
-       "delta": "\u25b2 0.75",
+       "value": "222.55",
+       "delta": "\u25b2 1.75",
        "direction": "bullish",
-       "meta": "LE=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-03"
+       "meta": "LE=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-04"
       },
       {
        "label": "Lean Hogs",
        "series_id": "HE=F",
-       "value": "53.00",
-       "delta": "\u25b2 0.12",
+       "value": "58.95",
+       "delta": "\u25b2 5.95",
        "direction": "bullish",
-       "meta": "HE=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-03"
+       "meta": "HE=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-04"
       },
       {
        "label": "Feeder Cattle",
        "series_id": "GF=F",
-       "value": "327.58",
-       "delta": "\u25b2 2.18",
-       "direction": "bullish",
-       "meta": "GF=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-03"
+       "value": "326.17",
+       "delta": "\u25bc 1.40",
+       "direction": "bearish",
+       "meta": "GF=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-04"
       },
       {
        "label": "Orange Juice",
        "series_id": "OJ=F",
-       "value": "132.00",
-       "delta": "\u25bc 3.40",
-       "direction": "bearish",
-       "meta": "OJ=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-03"
+       "value": "133.90",
+       "delta": "\u25b2 1.90",
+       "direction": "bullish",
+       "meta": "OJ=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-04"
       },
       {
        "label": "Cotton",
        "series_id": "CT=F",
-       "value": "86.51",
-       "delta": "\u25b2 0.17",
+       "value": "88.78",
+       "delta": "\u25b2 2.27",
        "direction": "bullish",
-       "meta": "CT=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-03"
+       "meta": "CT=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-04"
       },
       {
        "label": "Coffee",
        "series_id": "KC=F",
-       "value": "275.35",
-       "delta": "\u25b2 5.00",
-       "direction": "bullish",
-       "meta": "KC=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-03"
+       "value": "268.60",
+       "delta": "\u25bc 6.75",
+       "direction": "bearish",
+       "meta": "KC=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-04"
       },
       {
        "label": "Cocoa",
        "series_id": "CC=F",
-       "value": "5,246",
-       "delta": "\u25bc 78",
-       "direction": "bearish",
-       "meta": "CC=F \u00b7 $/tonne, front month \u00b7 as of 2026-12-03"
+       "value": "5,472",
+       "delta": "\u25b2 226",
+       "direction": "bullish",
+       "meta": "CC=F \u00b7 $/tonne, front month \u00b7 as of 2026-12-04"
       },
       {
        "label": "Lumber",
        "series_id": "LBR=F",
-       "value": "533.0",
-       "delta": "\u25b2 3.0",
+       "value": "535.0",
+       "delta": "\u25b2 2.0",
        "direction": "bullish",
-       "meta": "LBR=F \u00b7 $/mbf, front month \u00b7 as of 2026-12-03"
+       "meta": "LBR=F \u00b7 $/mbf, front month \u00b7 as of 2026-12-04"
       }
      ],
      "table_rows": 36
@@ -526,10 +526,10 @@
       {
        "label": "LE\u2013HE Spread \u2014 Front Month",
        "series_id": "LE=F - HE=F",
-       "value": "167.80",
-       "delta": "\u25b2 0.62",
+       "value": "163.60",
+       "delta": "\u25bc 4.20",
        "direction": "neutral",
-       "meta": "LE=F - HE=F \u00b7 \u00a2/lb \u00b7 as of 2026-12-03"
+       "meta": "LE=F - HE=F \u00b7 \u00a2/lb \u00b7 as of 2026-12-04"
       },
       {
        "label": "LE\u2013HE Spread \u2014 Oct '26",
@@ -542,55 +542,67 @@
       {
        "label": "LE\u2013HE Spread \u2014 Dec '26",
        "series_id": "LEZ26.CME/HEZ26.CME",
-       "value": "167.80",
-       "delta": "\u25b2 0.62",
+       "value": "166.35",
+       "delta": "\u25bc 1.45",
        "direction": "neutral",
-       "meta": "LEZ26.CME/HEZ26.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-03"
+       "meta": "LEZ26.CME/HEZ26.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-04"
       },
       {
        "label": "LE\u2013HE Spread \u2014 Feb '27",
        "series_id": "LEG27.CME/HEG27.CME",
-       "value": "165.58",
-       "delta": "\u25bc 0.08",
+       "value": "163.60",
+       "delta": "\u25bc 1.98",
        "direction": "neutral",
-       "meta": "LEG27.CME/HEG27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-03"
+       "meta": "LEG27.CME/HEG27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-04"
       },
       {
        "label": "LE\u2013HE Spread \u2014 Apr '27",
        "series_id": "LEJ27.CME/HEJ27.CME",
-       "value": "159.65",
-       "delta": "\u25bc 0.07",
+       "value": "157.85",
+       "delta": "\u25bc 1.80",
        "direction": "neutral",
-       "meta": "LEJ27.CME/HEJ27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-03"
+       "meta": "LEJ27.CME/HEJ27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-04"
       },
       {
        "label": "LE\u2013HE Spread \u2014 Jun '27",
        "series_id": "LEM27.CME/HEM27.CME",
-       "value": "137.67",
-       "delta": "\u25b2 0.42",
+       "value": "135.88",
+       "delta": "\u25bc 1.80",
        "direction": "neutral",
-       "meta": "LEM27.CME/HEM27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-03"
+       "meta": "LEM27.CME/HEM27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-04"
       }
      ],
-     "table_rows": 12998
+     "table_rows": 12999
     }
    ]
   },
   "screener-highlights": {
    "title": "Screener",
    "desc": "Full ranked table for each key screener \u2014 52-week breakouts, ATR, and high IV range-bound.",
-   "tiles": [
+   "tiles": [],
+   "subsections": [
     {
-     "label": "",
-     "series_id": null,
-     "value": null,
-     "delta": null,
-     "direction": "neutral",
-     "meta": "No data on disk"
+     "title": "52-Week High Breakouts (54 names)",
+     "tiles": [],
+     "table_rows": 54
+    },
+    {
+     "title": "52-Week Low Breakouts (31 names)",
+     "tiles": [],
+     "table_rows": 31
+    },
+    {
+     "title": "Atr Screener (25 names)",
+     "tiles": [],
+     "table_rows": 25
+    },
+    {
+     "title": "High Iv Range Bound (5 names)",
+     "tiles": [],
+     "table_rows": 5
     }
-   ],
-   "subsections": []
+   ]
   }
  },
- "file": "2026-12-03_daily_dashboard.html"
+ "file": "2026-12-04_daily_dashboard.html"
 }

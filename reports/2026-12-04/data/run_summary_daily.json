@@ -1,34 +1,42 @@
 {
-  "run_id": "20261204T051123Z-daily-8c591a",
+  "run_id": "20261204T162604Z-daily-444c87",
   "status": "ok",
-  "minutes": 90.1,
-  "series_attempted": 9232,
+  "minutes": 66.5,
+  "series_attempted": 8972,
   "series_skipped_budget": 0,
-  "rows_added": 1479961,
+  "rows_added": 1177255,
   "repair": {
-    "tickers_with_holes": 6809,
-    "tickers_done": 6809,
+    "tickers_with_holes": 7,
+    "tickers_done": 7,
     "tickers_left": 0,
-    "sessions_missing": 203347,
-    "sessions_filled": 143418,
-    "rows_synced": 143418,
+    "sessions_missing": 10,
+    "sessions_filled": 0,
+    "rows_synced": 0,
     "fetch_errors": 0,
-    "minutes": 22.2
+    "minutes": 0.1
   },
   "timings_s": {
-    "update": 3470.6,
-    "repair": 1334.1,
-    "quote_test": 25.6,
-    "screeners": 528.8,
-    "dashboard": 13.7,
-    "research_data": 21.8
+    "update": 3348.3,
+    "repair": 5.2,
+    "quote_test": 26.4,
+    "screeners": 571.7,
+    "dashboard": 16.7,
+    "research_data": 12.4
   },
   "rate_limits": [
     {
       "service": "yahoo",
-      "requests": 20037,
-      "throttled": 14352,
-      "wait_seconds": 15374.1,
+      "requests": 12953,
+      "throttled": 7397,
+      "wait_seconds": 7622.2,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "cftc",
+      "requests": 12,
+      "throttled": 10,
+      "wait_seconds": 12.2,
       "rate_limit_hits": 0,
       "final_rate_scale": 1.0
     },
@@ -36,31 +44,7 @@
       "service": "usa_spending",
       "requests": 12,
       "throttled": 10,
-      "wait_seconds": 19.7,
-      "rate_limit_hits": 0,
-      "final_rate_scale": 1.0
-    },
-    {
-      "service": "fred",
-      "requests": 78,
-      "throttled": 76,
-      "wait_seconds": 771.8,
-      "rate_limit_hits": 0,
-      "final_rate_scale": 1.0
-    },
-    {
-      "service": "cftc",
-      "requests": 12,
-      "throttled": 8,
-      "wait_seconds": 5.5,
-      "rate_limit_hits": 0,
-      "final_rate_scale": 1.0
-    },
-    {
-      "service": "cnbc",
-      "requests": 1,
-      "throttled": 0,
-      "wait_seconds": 0.0,
+      "wait_seconds": 20.4,
       "rate_limit_hits": 0,
       "final_rate_scale": 1.0
     },
@@ -69,6 +53,14 @@
       "requests": 148,
       "throttled": 0,
       "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "fred",
+      "requests": 75,
+      "throttled": 73,
+      "wait_seconds": 861.3,
       "rate_limit_hits": 0,
       "final_rate_scale": 1.0
     }

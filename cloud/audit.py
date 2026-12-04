@@ -162,6 +162,21 @@ def main():
                      span AS (SELECT ticker, min(d) AS f, max(d) AS l, count(DISTINCT d) AS have FROM recent GROUP BY 1)
                 SELECT s.ticker, s.have, (SELECT count(*) FROM _cal c WHERE c.d BETWEEN s.f AND s.l) AS should
                 FROM span s""").df()
+            # which sessions are missing, counted over tickers that traded before and after them
+            per_day = con.execute("""
+                WITH recent AS (SELECT DISTINCT ticker, date::DATE AS d FROM prices_daily WHERE date::DATE >= (SELECT min(d) FROM _cal)),
+                     span AS (SELECT ticker, min(d) AS f, max(d) AS l FROM recent GROUP BY 1)
+                SELECT c.d, count(*) AS tickers_missing
+                FROM span s JOIN _cal c ON c.d BETWEEN s.f AND s.l
+                LEFT JOIN recent r ON r.ticker = s.ticker AND r.d = c.d
+                WHERE r.ticker IS NULL GROUP BY 1 ORDER BY 1""").df()
+            out['gaps_by_date'] = {str(r.d)[:10]: int(r.tickers_missing) for r in per_day.itertuples()}
+            print('missing by date:', out['gaps_by_date'])
+            # tickers whose data stops before the last session even though they traded recently
+            lastd = con.execute("""SELECT max(date)::DATE AS l, ticker FROM prices_daily GROUP BY 2""").df()
+            lastd['l'] = pd.to_datetime(lastd['l'])
+            out['last_date_hist'] = lastd['l'].dt.strftime('%Y-%m-%d').value_counts().sort_index(ascending=False).head(12).to_dict()
+            print('last stored date per ticker:', out['last_date_hist'])
             gaps['missing'] = gaps['should'] - gaps['have']
             g = gaps[gaps['missing'] > 0].sort_values('missing', ascending=False)
             out['gaps'] = dict(window_start=str(cal[0].date()), spy_missing_weekdays=spy_missing,

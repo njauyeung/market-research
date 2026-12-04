@@ -32,6 +32,17 @@ def _q(n):
     return '"' + str(n).replace('"', '""') + '"'
 
 
+def _dt(expr, dtype):
+    """SQL turning a date column into a DATE whatever it was stored as."""
+    if dtype in ('DOUBLE', 'BIGINT', 'INTEGER', 'FLOAT', 'HUGEINT'):
+        # epoch seconds, milliseconds or nanoseconds
+        return (f"CASE WHEN {expr} > 1e17 THEN to_timestamp({expr} / 1e9) WHEN {expr} > 1e11 "
+                f"THEN to_timestamp({expr} / 1e3) ELSE to_timestamp({expr}) END::DATE")
+    if dtype == 'VARCHAR':
+        return f"try_cast({expr} AS DATE)"
+    return f"{expr}::DATE"
+
+
 def connect():
     token = os.environ.get('MOTHERDUCK_TOKEN') or os.environ.get('motherduck_token')
     if token:
@@ -71,13 +82,21 @@ def main():
         if t not in tables:
             out['tables'][t] = dict(missing=True)
             continue
-        df = con.execute(f"""SELECT {_q(idc)} AS id, max(date)::DATE AS last, min(date)::DATE AS first,
-                                    count(*) AS n FROM {_q(t)} GROUP BY 1""").df()
+        dtype = con.execute("SELECT data_type FROM duckdb_columns() WHERE database_name = current_database() "
+                            "AND table_name = ? AND column_name = 'date'", [t]).fetchone()
+        dtype = dtype[0] if dtype else None
+        try:
+            df = con.execute(f"""SELECT {_q(idc)} AS id, {_dt('max(date)', dtype)} AS last,
+                                        count(*) AS n FROM {_q(t)} GROUP BY 1""").df()
+        except Exception as e:
+            out['tables'][t] = dict(error=f'{type(e).__name__}: {e}', date_type=dtype)
+            print(f"{t:20s} ERROR {e}")
+            continue
         df['last'] = pd.to_datetime(df['last'])
         lag = (expected - df['last']).dt.days
         dist = df['last'].dt.strftime('%Y-%m-%d').value_counts().sort_index(ascending=False).head(8)
         out['tables'][t] = dict(
-            series=int(len(df)), rows=int(df['n'].sum()),
+            date_type=dtype, series=int(len(df)), rows=int(df['n'].sum()),
             max_date=str(df['last'].max().date()) if len(df) else None,
             at_expected=int((df['last'] >= expected).sum()),
             behind_1_5d=int(((lag > 0) & (lag <= 5)).sum()),
@@ -112,7 +131,8 @@ def main():
                 continue
             idc = next(v['id'] for v in settings.DATASETS.values() if v['table'] == t)
             g = reg[reg['source'] == src][['series_id', 'last_observation_date', 'status']]
-            stored = con.execute(f"SELECT {_q(idc)} AS series_id, max(date)::DATE AS stored FROM {_q(t)} GROUP BY 1").df()
+            dtype = out['tables'].get(t, {}).get('date_type')
+            stored = con.execute(f"SELECT {_q(idc)} AS series_id, {_dt('max(date)', dtype)} AS stored FROM {_q(t)} GROUP BY 1").df()
             m = g.merge(stored, on='series_id', how='left')
             m['stored'] = pd.to_datetime(m['stored'])
             ahead = m[m['last_observation_date'] > m['stored'] + pd.Timedelta(days=3)]

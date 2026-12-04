@@ -329,12 +329,31 @@ def make_key_patches(APIKeyManager):
         self.minute_limit = 10 ** 9      # pacing is done by the shared limiter
         self.daily_limit = 10 ** 9
 
+    orig_register = APIKeyManager.register_call
+
+    def _ensure_today(self):
+        # The original sets up its usage table for the US/Eastern date once, in
+        # __init__; a run that crosses midnight Eastern then raises KeyError(<new date>)
+        # on every call (Dec 4: 3,134 options tickers lost). Add the new day's entry.
+        today = self._today()
+        if self.service not in self.data.get(today, {}):
+            with self.lock:
+                self.data.setdefault(today, {}).setdefault(self.service, {
+                    k: {'daily_count': 0, 'minute_count': 0, 'minute_start': time.time()}
+                    for k in self.key_ids})
+
     def get_key(self):
         if self.service != 'yahoo':      # Yahoo is limited per HTTP request instead
             LIMITERS.acquire(self.service)
+        _ensure_today(self)
         return orig_get(self)
 
+    def register_call(self, key_id):
+        _ensure_today(self)
+        return orig_register(self, key_id)
+
     APIKeyManager.__init__, APIKeyManager.get_key = __init__, get_key
+    APIKeyManager.register_call = register_call
 
 
 # ── 4. Time budget ──────────────────────────────────────────────────────────
@@ -430,6 +449,28 @@ def patch_plotly_cdn():
     cvp.get_plotly_js_inline = lambda: cvp.PLOTLY_JS_CDN
 
 
+def patch_screener_paths():
+    """The dashboard looks for screener CSVs under SPY's last bar date, but the
+    screeners name them with the runner's clock. After midnight those differ
+    (Dec 4: "No screener CSVs found for 2026-12-03"), so fall back to today's
+    file from this run when the data-date file doesn't exist."""
+    import os
+    import run_screener as rs
+    if getattr(rs._source_path, '_cloud_patched', False):
+        return
+    orig = rs._source_path
+
+    def _source_path(data_date, key):
+        path = orig(data_date, key)
+        if not os.path.exists(path):
+            alt = orig(pd.Timestamp.now().strftime('%Y-%m-%d'), key)
+            if os.path.exists(alt):
+                return alt
+        return path
+    _source_path._cloud_patched = True
+    rs._source_path = _source_path
+
+
 def patch_registry_tools(memory):
     sys.path.insert(0, str(settings.TOOLS_DIR))
     import registry_tools as rt
@@ -461,6 +502,8 @@ def install(store, job, registry):
     patch_ticker_cache()
     patch_plotly_cdn()
     patch_registry_tools(memory)
+    if 'dashboard' in spec.get('steps', []):
+        patch_screener_paths()
 
     # registry JSON on disk for code that reads the file directly (dashboard)
     settings.METADATA_DIR.mkdir(parents=True, exist_ok=True)

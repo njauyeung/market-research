@@ -150,7 +150,8 @@ def _extras(soup, specs):
     """Two summary charts built only from figures already on the page."""
     vix = None
     for t in soup.select('.tile'):
-        if t.select_one('.tile-label').get_text(strip=True).upper().startswith('VIX'):
+        label = t.select_one('.tile-label')     # placeholder tiles (".tile-missing") have no label
+        if label is not None and label.get_text(strip=True).upper().startswith('VIX'):
             try:
                 vix = float(t.select_one('.tile-value').find(string=True, recursive=False).replace(',', ''))
             except Exception:

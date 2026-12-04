@@ -80,6 +80,7 @@ jobs:
           python -m cloud.run daily $ARGS
 
       - if: always() && steps.guard.outputs.run == 'true'
+        id: publish
         name: Archive today's outputs and build the site
         run: python -m cloud.publish
 
@@ -98,7 +99,8 @@ jobs:
           done
           echo "::error::could not push the daily report"; exit 1
 
-      - if: always() && steps.guard.outputs.run == 'true'
+      # only a fully built site is deployed; a failed build leaves the live site as it was
+      - if: always() && steps.guard.outputs.run == 'true' && steps.publish.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site

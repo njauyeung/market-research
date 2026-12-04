@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-04
+
+**Symptoms.**
+- Daily run 47269639069 failed in "Archive today's outputs and build the site": `restyle._extras` raised `AttributeError: 'NoneType' object has no attribute 'get_text'`. The Pages step still uploaded and deployed the half-built `site/` (assets only, no `index.html`), which took the live site down.
+- The dashboard's Screener highlights section read "No screener CSVs found for 2026-12-03", even though the screeners had written their files.
+- Options run 47269598174 concluded `success`, but 3,134 of 3,584 tickers failed with `Error or empty snapshot — '2026-12-04'`. Every failure came after 05:00 UTC (midnight in Toronto). Only 89k contracts were saved.
+
+**Causes.**
+- The dashboard takes its date from SPY's last bar (Dec 3), and the screeners name their CSVs with the runner's clock (Dec 4). Any run after midnight misses the files and gets a placeholder tile with no `.tile-label`. `restyle` assumed every tile has one.
+- `daily.yml` uploaded the Pages artifact with `always()`, even when the build failed.
+- `APIKeyManager` (original script) sets up its usage table for the US/Eastern date only once, in `__init__`. When a run crosses midnight Eastern, `self.data[today]` raises `KeyError` on every call. Tonight's runs were started by hand at 23:51 Toronto, so this run crossed midnight.
+
+**Fixes (cloud layer only; `03. Automation/` is unchanged).**
+- `cloud/restyle.py`: skips tiles that have no label.
+- `cloud/runtime.py`: `patch_screener_paths()` (daily job). When the data-date screener file is missing, it falls back to the file this run wrote under today's date.
+- `cloud/runtime.py`: the patched `APIKeyManager.get_key`/`register_call` adds the new day's usage entry when the date rolls over.
+- `.github/workflows/daily.yml`: the Pages artifact is uploaded only when `cloud.publish` succeeds, so a failed build leaves the live site as it was.
+
+Files: `cloud/restyle.py`, `cloud/runtime.py`, `.github/workflows/daily.yml`.
+
 ## 2026-12-03
 
 **Symptom.** No scheduled run had ever fired: the options and daily workflows only ran when started by hand (Dec 2), so the database stopped at Dec 2 and Dec 3 was never pulled. A freshness audit also found trading days missing inside the stored price history: 2026-09-22 for 5,449 tickers and 2026-09-17 for 1,108, plus scattered days. The options job skipped 799 of ~3,584 tickers on its time budget.

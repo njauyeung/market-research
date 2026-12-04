@@ -100,15 +100,21 @@ JOBS = {
                  'polymarket', 'cftc', 'usas', 'usas_awards', 'usda'},
         budget_min=int(os.environ.get('DAILY_BUDGET_MIN', 150)),
         yahoo_reserve_min=20,
-        steps=['update', 'quote_test', 'screeners', 'dashboard', 'research_data'],
+        steps=['update', 'repair', 'quote_test', 'screeners', 'dashboard', 'research_data'],
     ),
     'options': dict(
         sources={'options_chain', 'implied_volatility'},
-        budget_min=int(os.environ.get('OPTIONS_BUDGET_MIN', 110)),
+        budget_min=int(os.environ.get('OPTIONS_BUDGET_MIN', 150)),
         yahoo_reserve_min=0,
         steps=['update'],
     ),
 }
+
+# Step `repair` of the daily job (cloud/repair.py): fills trading days missing
+# inside each ticker's stored price history, most-holes-first, within this
+# budget. Holes tried once (filled or not) are logged and not requested again.
+REPAIR_BUDGET_MIN = int(os.environ.get('REPAIR_BUDGET_MIN', 25))
+REPAIR_SINCE = os.environ.get('REPAIR_SINCE', '1990-01-01')
 
 # Updated first in the daily job, whatever their date: the dashboard's market
 # series, so they are never the ones left behind if the budget runs short.

@@ -84,7 +84,7 @@ def main():
         LIMITERS.get(service).preload(used)
     memory = runtime.install(store, job, registry)
 
-    timings, errors, rows_added = {}, {}, 0
+    timings, errors, rows_added, repair_summary = {}, {}, 0, None
     if 'update' not in steps:
         memory.widen()
     for step in steps:
@@ -93,6 +93,11 @@ def main():
             if step == 'quote_test':
                 from . import quote_test
                 quote_test.run(store)
+            elif step == 'repair':
+                from . import repair
+                repair_summary = repair.run(store, budget_min=settings.REPAIR_BUDGET_MIN,
+                                            since=settings.REPAIR_SINCE)
+                rows_added += repair_summary.get('rows_synced', 0)
             elif step == 'research_data':
                 from . import research_data
                 research_data.run_inputs()
@@ -108,7 +113,7 @@ def main():
 
         if step == 'update':
             # save data + registry right after the update so later steps can't lose it
-            rows_added = store.sync()
+            rows_added += store.sync()
             store.save_registry(memory.finalize())
             runtime.write_registry_snapshot(memory)
             memory.widen()   # screeners/dashboard read the whole registry
@@ -120,7 +125,7 @@ def main():
     store.log_run(run_id=run_id, job=job, started_at=started, finished_at=finished, status=status,
                   series_attempted=runtime.STATE['attempted'],
                   series_skipped_budget=runtime.STATE['skipped'], rows_added=rows_added,
-                  details=dict(timings=timings, rate_limits=stats, errors=list(errors)))
+                  details=dict(timings=timings, rate_limits=stats, errors=list(errors), repair=repair_summary))
     if 'research_data' in steps:
         from . import research_data
         research_data.run_health(store, memory)   # after log_run, so this run is included
@@ -128,7 +133,7 @@ def main():
 
     summary = dict(run_id=run_id, status=status, minutes=round((finished - started).total_seconds() / 60, 1),
                    series_attempted=runtime.STATE['attempted'], series_skipped_budget=runtime.STATE['skipped'],
-                   rows_added=rows_added, timings_s=timings, rate_limits=stats)
+                   rows_added=rows_added, repair=repair_summary, timings_s=timings, rate_limits=stats)
     print(json.dumps(summary, indent=2, default=str))
     (settings.OUTPUTS_DIR / f'_run_summary_{job}.json').write_text(json.dumps(summary, indent=2, default=str))
     sys.exit(1 if errors else 0)

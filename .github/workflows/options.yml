@@ -1,14 +1,20 @@
-name: Options chain (12:00 am Toronto)
+name: Options chain (12:17 am Toronto)
 
+# Off the hour, because GitHub drops or delays scheduled runs on the hour.
+# The daily job waits for this one (same concurrency group).
 on:
   schedule:
-    - cron: '0 5 * * 2-6'     # 12:00 am EST, Tue-Sat (after each weekday session)
-    - cron: '0 4 * * 2-6'     # 12:00 am EDT; finishes before the 2:00 am daily job
+    - cron: '17 5 * * 2-6'    # 12:17 am EST, Tue-Sat (after each weekday session)
+    - cron: '17 4 * * 2-6'    # 12:17 am EDT
   workflow_dispatch:
     inputs:
       budget_min:
-        description: 'Time budget, minutes (default 110)'
+        description: 'Time budget, minutes (default 150)'
         required: false
+      if_missing:
+        description: 'Only run if no run has started in the last 10 hours (used by the nightly kick-off)'
+        required: false
+        default: 'false'
 
 concurrency:
   group: pipeline
@@ -16,16 +22,19 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 190
     steps:
       - uses: actions/checkout@v4
 
       - id: guard
-        run: .github/scripts/toronto_guard.sh "${{ github.event.schedule }}" '0 5 * * 2-6' '0 4 * * 2-6'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/toronto_guard.sh "${{ github.event.schedule }}" "${{ inputs.if_missing }}" '17 5 * * 2-6' -- '17 4 * * 2-6'
 
       - if: steps.guard.outputs.run == 'true'
         uses: actions/setup-python@v5

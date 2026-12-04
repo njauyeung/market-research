@@ -1,12 +1,41 @@
 #!/usr/bin/env bash
-# GitHub cron runs in UTC. Each workflow has two cron lines one hour apart;
-# this keeps the one that matches Toronto time today (EST or EDT) and skips the other.
-# Usage: toronto_guard.sh "<cron that fired>" "<cron for EST>" "<cron for EDT>"
-fired="$1"; est="$2"; edt="$3"
+# Decides whether this run goes ahead.
+#
+# GitHub cron runs in UTC, so each job has its schedule written twice, one hour
+# apart (EST and EDT); the line that doesn't match Toronto time today is skipped.
+# A job can have a backup schedule, and the nightly kick-off can dispatch it with
+# if_missing=true. Scheduled runs and those dispatches go ahead only if no other
+# run of this workflow has started in the last 10 hours, so a night is never run
+# twice and, with several triggers, never missed. A plain manual run always runs.
+#
+# Usage: toronto_guard.sh "<cron that fired>" "<if_missing input>" <EST crons...> -- <EDT crons...>
+# Needs GH_TOKEN (actions: read) and GITHUB_REPOSITORY / GITHUB_RUN_ID / GITHUB_WORKFLOW_REF.
+set -uo pipefail
+fired="$1"; if_missing="$2"; shift 2
+est=(); edt=(); side=est
+for a in "$@"; do
+  if [ "$a" = "--" ]; then side=edt; continue; fi
+  if [ "$side" = est ]; then est+=("$a"); else edt+=("$a"); fi
+done
 offset=$(TZ=America/Toronto date +%z)
-if [ -z "$fired" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi   # manual run
-if { [ "$offset" = "-0500" ] && [ "$fired" = "$est" ]; } || { [ "$offset" = "-0400" ] && [ "$fired" = "$edt" ]; }; then
-  echo "run=true" >> "$GITHUB_OUTPUT"
-else
-  echo "run=false" >> "$GITHUB_OUTPUT"; echo "Skipping: '$fired' is not the Toronto-time trigger today (offset $offset)"
+
+go() { echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; }
+skip() { echo "run=false" >> "$GITHUB_OUTPUT"; echo "Skipping: $1"; exit 0; }
+
+# another real run of this workflow in the last 10 hours?
+other_run() { python3 "$(dirname "$0")/other_run.py"; }
+
+if [ -z "$fired" ]; then
+  # manual run: always goes ahead unless it was asked to fill a missed night only
+  if [ "$if_missing" = "true" ] && [ "$(other_run)" -gt 0 ]; then skip "a run already started tonight"; fi
+  go
 fi
+
+mine=("${est[@]}"); [ "$offset" = "-0400" ] && mine=("${edt[@]}")
+match=no
+for c in "${mine[@]}"; do [ "$fired" = "$c" ] && match=yes; done
+[ "$match" = yes ] || skip "'$fired' is not today's Toronto-time trigger (offset $offset)"
+
+# every schedule (main or backup) runs only if tonight's run hasn't started yet
+if [ "$(other_run)" -gt 0 ]; then skip "a run already started tonight"; fi
+go

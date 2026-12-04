@@ -36,10 +36,12 @@ Also published, linked from inside the tabs: the raw screener tables (`screeners
 
 | Job | When (Toronto time) | What it does | Time limit |
 |---|---|---|---|
-| Options | Tue–Sat 12:00 am | Saves a full options-chain snapshot (every expiration) for about 3,600 tickers | 110 min |
-| Daily | Tue–Sat 2:00 am | Updates prices (about 7,900 tickers), economic and alternative data through the previous close; tests the multi-symbol quote; runs the screeners; builds the dashboard; publishes the site and commits that day to `reports/` | 150 min for the update, 4 h for the whole job |
+| Options | Tue–Sat 12:17 am | Saves a full options-chain snapshot (every expiration) for about 3,600 tickers | 150 min |
+| Daily | Tue–Sat 2:43 am (backup 4:43 am) | Updates prices (about 7,900 tickers), economic and alternative data through the previous close; fills missing days inside price history; tests the multi-symbol quote; runs the screeners; builds the dashboard; publishes the site and commits that day to `reports/` | 150 min for the update, 25 min for gap repair, 5 h for the whole job |
 
-Each series is fetched from its last stored date up to today, so if a run is missed the next one catches up. Options runs first so the IV screeners use that night's snapshot. SEC fundamentals and insider filings are currently off.
+GitHub sometimes drops scheduled runs, so the schedules are off the hour, the daily job has a backup trigger, and a Claude scheduled task ("Pipeline kick-off", 12:31 am) dispatches both jobs with `if_missing=true`. `.github/scripts/toronto_guard.sh` lets only the first trigger of each night run.
+
+Each series is fetched from its last stored date up to today (never from a registry date that is ahead of the stored rows), so if a run is missed the next one catches up. Days missing *inside* a ticker's history are filled by the `repair` step (`cloud/repair.py`): one request per ticker, rescaled to the stored adjustment basis, only missing dates inserted; every day tried is logged in `gap_repair_log` so it isn't asked for twice. `python -m cloud.audit` (or the **Data freshness audit** workflow) reports how far each table and the registry reach, and which sessions are missing. Options runs first so the IV screeners use that night's snapshot. SEC fundamentals and insider filings are currently off.
 
 Each job has a time limit. When it runs out, the remaining series are skipped, without being marked as errors, and run first the next time, because series always run stalest-first (the dashboard's market symbols always go first). The last 20 minutes of the daily budget are kept for the economic sources, which run after Yahoo. Both workflows can also be started by hand from the **Actions** tab ("Run workflow").
 

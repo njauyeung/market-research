@@ -343,6 +343,44 @@ def _past_deadline(source=None):
     return limit is not None and time.time() > limit
 
 
+# source -> (registry type, dataset table, id column) for series whose fetch
+# start comes from the registry's last_observation_date
+_START_FROM_DATA = {
+    'yahoo': ('price', 'prices_daily', 'ticker'),
+    'fred': ('economic', 'economic', 'series_id'),
+    'bls': ('economic', 'economic', 'series_id'),
+    'boc': ('economic', 'economic', 'series_id'),
+}
+
+
+def _clamp_to_stored(self, series_id, source):
+    """Start the fetch from the data actually stored, not the registry.
+
+    The original update starts each fetch at the registry's last_observation_date.
+    If the registry ever runs ahead of the stored rows (a run that saved the
+    registry but not all of its rows, a manual edit), the days in between would
+    never be fetched. Pull that date back to the stored max so the next fetch
+    covers them."""
+    spec = _START_FROM_DATA.get(source)
+    if spec is None:
+        return
+    typ, table, idc = spec
+    meta = self.metadata.get(f'{source}_{typ}_{series_id}')
+    if not meta or not meta.get('last_observation_date'):
+        return
+    store = STATE.get('store')
+    if store is None or not store.ensure_table(table) or not store.local_exists(table):
+        return
+    stored = store.cursor().execute(f"SELECT max(date) FROM {_q(table)} WHERE {_q(idc)} = ?", [series_id]).fetchone()[0]
+    if stored is None:
+        return
+    stored = pd.Timestamp(stored).normalize()
+    if pd.Timestamp(meta['last_observation_date']).normalize() > stored:
+        print(f'[runtime] {source}_{series_id}: registry date {meta["last_observation_date"]} is past stored '
+              f'data {stored:%Y-%m-%d}; fetching from the stored date')
+        meta['last_observation_date'] = stored.strftime('%Y-%m-%d')
+
+
 def make_update_patches(DataUpdateManager):
     orig, orig_multi = DataUpdateManager.update_series, DataUpdateManager.update_series_multiple
 
@@ -354,6 +392,10 @@ def make_update_patches(DataUpdateManager):
             STATE['skipped'] = len(_SKIPPED)
             return self.storage.load_df(series_id)
         STATE['attempted'] += 1
+        try:
+            _clamp_to_stored(self, series_id, source)
+        except Exception as e:     # a check, never a reason to skip the update
+            print(f'[runtime] stored-date check failed for {series_id}: {e}')
         try:
             return orig(self, *args, **kwargs)
         except DailyCapReached as e:
@@ -404,6 +446,7 @@ def install(store, job, registry):
 
     spec = settings.JOBS[job]
     STATE['job'] = job
+    STATE['store'] = store
     STATE['deadline'] = time.time() + spec['budget_min'] * 60
     reserve = min(spec.get('yahoo_reserve_min', 0), spec['budget_min'] * 0.25)   # short manual budgets keep most for Yahoo
     STATE['yahoo_deadline'] = STATE['deadline'] - reserve * 60

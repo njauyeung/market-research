@@ -1,0 +1,30 @@
+name: Data freshness audit (read-only)
+
+# Reads MotherDuck and reports how far each table and the series registry
+# reach versus the last completed session. Writes nothing to the database.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Write .env from secrets (values masked in logs)
+        env:
+          SECRETS_ENV: ${{ secrets.SECRETS }}
+        run: .github/scripts/write_env.sh
+      - run: python -m cloud.audit --out audit/audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit
+          path: audit/audit.json

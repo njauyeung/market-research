@@ -4866,17 +4866,33 @@ SPOT,SPOT Corp,Unknown,,EQUITY
 BDX,BDX Corp,Unknown,,EQUITY
 MGRC,,,,
 CHH,,,,
-DEO,,,,
 DRUG,,,,
 LOAR,,,,
 MQ,,,,
 FTDR,,,,
 PSN,,,,
-COST,,,,
-EXLS,,,,
 BABA,,,,
 IRTC,,,,
 XERS,"Xeris Biopharma Holdings, Inc.",Healthcare,Drug Manufacturers - Specialty & Generic,EQUITY
 ZS,"Zscaler, Inc.",Technology,Software - Infrastructure,EQUITY
 RIOT,"Riot Platforms, Inc.",Financial Services,Capital Markets,EQUITY
 COHR,Coherent Corp.,Technology,Scientific & Technical Instruments,EQUITY
+DEO,Diageo plc,Consumer Defensive,Beverages - Wineries & Distilleries,EQUITY
+PVH,PVH Corp.,Consumer Cyclical,Apparel Manufacturing,EQUITY
+BAM,Brookfield Asset Management Ltd.,Financial Services,Asset Management,EQUITY
+COST,Costco Wholesale Corporation,Consumer Defensive,Discount Stores,EQUITY
+EXLS,"ExlService Holdings, Inc.",Technology,Information Technology Services,EQUITY
+APG,APi Group Corporation,Industrials,Engineering & Construction,EQUITY
+VNT,Vontier Corporation,Technology,Scientific & Technical Instruments,EQUITY
+TOST,"Toast, Inc.",Technology,Software - Infrastructure,EQUITY
+WAL,Western Alliance Bancorporation,Financial Services,Banks - Regional,EQUITY
+OXM,"Oxford Industries, Inc.",Consumer Cyclical,Apparel Manufacturing,EQUITY
+BKU,"BankUnited, Inc.",Financial Services,Banks - Regional,EQUITY
+GBTC,Grayscale Bitcoin Trust ETF,,,ETF
+DLX,Deluxe Corporation,Industrials,Conglomerates,EQUITY
+COF,Capital One Financial Corporation,Financial Services,Credit Services,EQUITY
+BLBD,Blue Bird Corporation,Industrials,Farm & Heavy Construction Machinery,EQUITY
+EMN,Eastman Chemical Company,Basic Materials,Specialty Chemicals,EQUITY
+CBIO,"Crescent Biopharma, Inc.",Healthcare,Biotechnology,EQUITY
+CERT,"Certara, Inc.",Healthcare,Health Information Services,EQUITY
+SIMO,Silicon Motion Technology Corporation,Technology,Semiconductors,EQUITY

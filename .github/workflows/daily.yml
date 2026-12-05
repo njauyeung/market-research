@@ -82,7 +82,14 @@ jobs:
       - if: always() && steps.guard.outputs.run == 'true'
         id: publish
         name: Archive today's outputs and build the site
-        run: python -m cloud.publish
+        # Build with the newest site code on main (publish.py, restyle.py,
+        # site_assets), so a site change pushed while the pipeline was running
+        # isn't rolled back by this run's deploy.
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- cloud/publish.py cloud/restyle.py cloud/site_assets
+          git reset -q -- cloud   # build with them, but keep them out of the report commit
+          python -m cloud.publish
 
       - if: always() && steps.guard.outputs.run == 'true'
         name: Commit the daily history (reports/)

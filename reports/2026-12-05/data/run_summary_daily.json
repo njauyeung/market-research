@@ -1,0 +1,70 @@
+{
+  "run_id": "20261205T070646Z-daily-7be404",
+  "status": "ok",
+  "minutes": 46.4,
+  "series_attempted": 8971,
+  "series_skipped_budget": 0,
+  "rows_added": 1244618,
+  "repair": {
+    "tickers": 0,
+    "holes": 0
+  },
+  "timings_s": {
+    "update": 2302.5,
+    "repair": 3.8,
+    "quote_test": 25.6,
+    "screeners": 423.6,
+    "dashboard": 10.4,
+    "research_data": 9.3
+  },
+  "rate_limits": [
+    {
+      "service": "yahoo",
+      "requests": 8759,
+      "throttled": 8267,
+      "wait_seconds": 11182.9,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "usa_spending",
+      "requests": 12,
+      "throttled": 10,
+      "wait_seconds": 19.7,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "fred",
+      "requests": 76,
+      "throttled": 74,
+      "wait_seconds": 911.2,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "cftc",
+      "requests": 12,
+      "throttled": 10,
+      "wait_seconds": 17.2,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "cnbc",
+      "requests": 1,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "bls",
+      "requests": 149,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    }
+  ]
+}

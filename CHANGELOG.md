@@ -2,6 +2,8 @@
 
 ## 2026-12-05
 
+**Site.** The landing hero's caustics background is replaced by Kokonut UI's Background Paths ("Calm by default", MIT, from njauyeung/ui-ux-library), ported to plain JS: `cloud/site_assets/paths.js` (new), `site.css` (neutral hero colours, masked line layer), `publish.py` (hero markup). `caustics.js` removed.
+
 **Symptom.** On Dec 4 GitHub fired the schedules about 9 hours late (options at 9:01 am, daily backups at 10:21 am and 11:25 am Toronto). The 11:25 am daily run went ahead and stored half-day Dec 4 bars, and `reports/2026-12-04` is a mid-session snapshot.
 
 **Cause.** The guard only checked for an earlier run in the last 10 hours, not the time of day.

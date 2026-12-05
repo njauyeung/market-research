@@ -36,7 +36,7 @@ from . import restyle, settings
 KEEP_DASHBOARDS = 30          # dashboards kept uncompressed on the site (6 MB each)
 DATE_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})_')
 
-# The site: a landing hero (Kokonut UI caustics) with three tabs, Dashboard,
+# The site: a landing hero (Kokonut UI Background Paths) with three tabs, Dashboard,
 # Commentary and Screeners, that fade between panels on one page (index.html).
 # Screener tables, History and dated write-ups are inner pages sharing the bar.
 # Styles, scripts and fonts live in cloud/site_assets/ and are copied to assets/.
@@ -105,14 +105,14 @@ def home_page(dash_date, dash, panels, latest):
     return (_head('Market Research') +
             f'<body class="home" data-commentary="{latest.get("commentary") or ""}" data-screeners="{latest.get("screeners") or ""}">'
             f'{THEME_BTN}{_topbar("", "dashboard", home=True)}'
-            '<section class="hero" data-caustics><canvas aria-hidden="true"></canvas><div class="hero-in">'
+            '<section class="hero" data-paths><div class="paths" aria-hidden="true"><canvas></canvas></div><div class="hero-in">'
             f'<div class="eyebrow">{html.escape(eyebrow)}</div><h1>{words}</h1><p class="lede">{LEDE}</p>'
             f'{_seg("", "dashboard", home=True)}</div><a class="hint" href="#content">Scroll down</a></section>'
             '<div class="band" aria-hidden="true"></div><main id="content">'
             f'<section class="panel on" id="p-dashboard" role="tabpanel">{dash_panel}</section>'
             f'<section class="panel" id="p-commentary" role="tabpanel"><div class="prose commentary">{panels["commentary"]}</div></section>'
             f'<section class="panel" id="p-screeners" role="tabpanel"><div class="prose screeners">{panels["screeners"]}</div></section>'
-            f'</main>{charts}<script src="assets/caustics.js"></script><script src="assets/site.js"></script></body></html>')
+            f'</main>{charts}<script src="assets/paths.js"></script><script src="assets/site.js"></script></body></html>')
 
 DESCRIPTIONS = {
     '01. Momentum': 'Stocks at or near their 52-week high or low. A breakout is within 0.5% of the high/low on 1.2x normal volume; "near" is within 5%.',

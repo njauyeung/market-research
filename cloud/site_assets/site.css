@@ -8,13 +8,13 @@
   --bg:#0a0a0a;--card:#141414;--card-2:#1b1b1b;--border:#262626;--fg:#fafafa;--muted:#a1a1a1;--faint:#767676;
   --chart-1:#5b8def;--chart-2:#a78bfa;--chart-3:#f5a524;--chart-4:#22c3b6;--chart-5:#f2555a;
   --up:#22c55e;--down:#f2555a;--grid:#262626;--accent:#2F5CFF;
-  --water:#06201f;--caustic:#3ea89d;--hero-ink:#f2f7f6;--hero-muted:#a9c9c5;--glass:rgba(255,255,255,.07);--glass-line:rgba(255,255,255,.14);
+  --water:#09090b;--hero-ink:#f4f4f5;--hero-muted:#a1a1aa;--glass:rgba(255,255,255,.07);--glass-line:rgba(255,255,255,.14);
   --bar:56px;color-scheme:dark}
 [data-theme=light]{
   --bg:#fafafa;--card:#fff;--card-2:#f4f4f5;--border:#e5e5e5;--fg:#0a0a0a;--muted:#525252;--faint:#8a8a8a;
   --chart-1:#2f5cff;--chart-2:#7c3aed;--chart-3:#d97706;--chart-4:#0d9488;--chart-5:#dc2626;
   --up:#16a34a;--down:#dc2626;--grid:#ececec;
-  --water:#cde5e4;--caustic:#ffffff;--hero-ink:#0b1716;--hero-muted:#3f5b58;--glass:rgba(255,255,255,.55);--glass-line:rgba(11,23,22,.12);
+  --water:#ffffff;--hero-ink:#18181b;--hero-muted:#71717a;--glass:rgba(255,255,255,.55);--glass-line:rgba(11,23,22,.12);
   color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--bar) + 52px)}
@@ -49,9 +49,15 @@ body.scrolled .theme-btn,body.page .theme-btn{color:var(--fg);border-color:var(-
 body.scrolled .topbar,body.page .topbar{transform:none}
 .topbar .brand{position:absolute;left:20px;font-weight:700;font-size:16px;letter-spacing:-.02em;color:var(--fg);text-decoration:none}
 
-/* ── landing hero (Kokonut UI caustics) ── */
+/* ── landing hero (Kokonut UI Background Paths, "Calm by default") ── */
 .hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:var(--water);color:var(--hero-ink);touch-action:pan-y}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s ease-out}
+/* lines fade out at the top and bottom, and quieten behind the centred title */
+.hero .paths{position:absolute;inset:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 15%,#000 85%,transparent),radial-gradient(ellipse 40% 32% at 50% 50%,rgb(0 0 0/.3),#000);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,transparent,#000 15%,#000 85%,transparent),radial-gradient(ellipse 40% 32% at 50% 50%,rgb(0 0 0/.3),#000);
+  mask-composite:intersect}
+.hero canvas{width:100%;height:100%;display:block;color:var(--hero-ink);opacity:0;transition:opacity .5s ease-out}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;pointer-events:none;
   background:linear-gradient(to bottom,transparent,var(--water))}
 .hero-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:22px;padding:80px 20px;text-align:center}
@@ -61,7 +67,7 @@ body.scrolled .topbar,body.page .topbar{transform:none}
 .hero .seg{margin-top:10px}
 .hero .hint{position:absolute;z-index:1;right:28px;bottom:24px;font-size:13px;font-weight:500;color:var(--hero-muted);text-decoration:none}
 .hero .hint:hover{color:var(--hero-ink)}
-/* static band from the pool into the page, like the projects page */
+/* static band from the hero into the page, like the projects page */
 .band{height:28svh;background:linear-gradient(to bottom,var(--water) 0%,color-mix(in oklab,var(--water) 82%,var(--bg)) 18%,
   color-mix(in oklab,var(--water) 55%,var(--bg)) 42%,color-mix(in oklab,var(--water) 26%,var(--bg)) 66%,
   color-mix(in oklab,var(--water) 8%,var(--bg)) 86%,var(--bg) 100%)}

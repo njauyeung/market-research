@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05
+
+**Symptom.** On Dec 4 GitHub fired the schedules about 9 hours late (options at 9:01 am, daily backups at 10:21 am and 11:25 am Toronto). The 11:25 am daily run went ahead and stored half-day Dec 4 bars, and `reports/2026-12-04` is a mid-session snapshot.
+
+**Cause.** The guard only checked for an earlier run in the last 10 hours, not the time of day.
+
+**Fix.** `toronto_guard.sh`: automatic starts (schedules, `if_missing` dispatches) run only between 6 pm and 9 am Toronto. Plain manual runs are unaffected. The half-day bars are rewritten by the next nightly run (7-day overlap).
+
+Files: `.github/scripts/toronto_guard.sh`.
+
 ## 2026-12-04
 
 **Symptoms.**

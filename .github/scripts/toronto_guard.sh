@@ -25,9 +25,19 @@ skip() { echo "run=false" >> "$GITHUB_OUTPUT"; echo "Skipping: $1"; exit 0; }
 # another real run of this workflow in the last 10 hours?
 other_run() { python3 "$(dirname "$0")/other_run.py"; }
 
+# GitHub can fire a schedule many hours late. A nightly run that starts during
+# the trading day would store half-day bars and publish a mid-session report,
+# so automatic starts (schedules, if_missing dispatches) only go ahead between
+# 6 pm and 9 am Toronto. A plain manual run is never held back.
+hour=$((10#$(TZ=America/Toronto date +%H)))
+in_day() { [ "$hour" -ge 9 ] && [ "$hour" -lt 18 ]; }
+
 if [ -z "$fired" ]; then
   # manual run: always goes ahead unless it was asked to fill a missed night only
-  if [ "$if_missing" = "true" ] && [ "$(other_run)" -gt 0 ]; then skip "a run already started tonight"; fi
+  if [ "$if_missing" = "true" ]; then
+    in_day && skip "automatic start during the trading day ($hour:00 Toronto)"
+    [ "$(other_run)" -gt 0 ] && skip "a run already started tonight"
+  fi
   go
 fi
 
@@ -35,6 +45,7 @@ mine=("${est[@]}"); [ "$offset" = "-0400" ] && mine=("${edt[@]}")
 match=no
 for c in "${mine[@]}"; do [ "$fired" = "$c" ] && match=yes; done
 [ "$match" = yes ] || skip "'$fired' is not today's Toronto-time trigger (offset $offset)"
+in_day && skip "schedule fired late, during the trading day ($hour:00 Toronto)"
 
 # every schedule (main or backup) runs only if tonight's run hasn't started yet
 if [ "$(other_run)" -gt 0 ]; then skip "a run already started tonight"; fi

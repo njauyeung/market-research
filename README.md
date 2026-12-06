@@ -8,7 +8,7 @@ One page (`index.html`): a landing hero, then three tabs that fade between panel
 
 | Tab | What's on it |
 |---|---|
-| **Dashboard** | The latest daily dashboard built by the Python pipeline: macro (GDP, labour, housing, liquidity, rates, consumer), equities, commodities and curve spreads, plus screener highlights |
+| **Dashboard** | The latest daily dashboard built by the Python pipeline: macro (GDP, labour, housing, liquidity, rates, consumer), equities, commodities and curve spreads, energy inventories (EIA weekly, JODI monthly), plus screener highlights |
 | **Commentary** (`commentary/` for past editions) | A daily written read of the dashboard (what moved, why, what it means), researched and written by Claude each morning, with every past edition listed below it |
 | **Screeners** (`screener-reports/` for past reports) | The day's top screener names, researched by Claude: catalyst, deeper dive and a call on each, with every past report listed below it |
 
@@ -57,6 +57,7 @@ cloud/                 runs the original scripts in the cloud:
   db.py                MotherDuck connection, registry, sync of new rows
   run.py               python -m cloud.run daily|options
   energy.py            EIA weekly petroleum + gas storage, JODI monthly stocks -> `energy` table + energy_digest.json
+  energy_dashboard.py  adds the Energy section to the dashboard after the `dashboard` step
   publish.py           builds reports/ (history) and site/ (GitHub Pages)
   quote_test.py        tests Yahoo's multi-symbol quote (many tickers per request)
   seed_motherduck.py   one-time upload of the Parquet data + registry

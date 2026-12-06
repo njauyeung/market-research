@@ -109,6 +109,9 @@ def main():
                 research_data.run_energy(store, memory)
             else:
                 _run_script(step)
+                if step == 'dashboard':
+                    from . import energy_dashboard
+                    energy_dashboard.run(store)   # adds the Energy section (cloud layer)
         except SystemExit:
             pass
         except Exception:

@@ -52,6 +52,11 @@ function showTip(html, ev) {
 }
 const hideTip = () => { tip.style.opacity = 0; };
 
+// Legend text for a chart's band lines: σ bands, or a named range ("2021-2025 max (band)" -> "2021-2025 range").
+const bandLabel = series => { const b = series.filter(s => s.band);
+  if (b.some(s => /σ/.test(s.name))) return '±1/2/3σ bands';
+  const n = (b[0].name || '').replace(/\s*(max|min)?\s*\(band\)\s*$/i, '').trim();
+  return n ? esc(n) + ' range' : 'range'; };
 /* ── time-series / category line & area ─────────────────────────────── */
 function line(el, sp, spark) {
   const legendN = spark ? 0 : sp.traces.filter(t => !t.band).length;
@@ -105,7 +110,7 @@ function line(el, sp, spark) {
   // last-point dot
   main.forEach(s => { const sy = s.axis === 'y2' ? syB : syA; for (let i = s.y.length - 1; i >= 0; i--) if (s.y[i] != null && !isNaN(s.xs[i])) {
     paths += `<circle cx="${sx(s.xs[i])}" cy="${sy(s.y[i])}" r="3" fill="${s.color}" class="bk-end"/>`; break; } });
-  const leg = legendN > 1 ? `<div class="bk-chips">${main.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}${s.axis === 'y2' ? ' <em>right axis</em>' : ''}</span>`).join('')}${series.some(s => s.band) ? '<span><i class="rib" style="background:' + main[0].color + '"></i>±1/2/3σ bands</span>' : ''}</div>` : '';
+  const leg = legendN > 1 ? `<div class="bk-chips">${main.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}${s.axis === 'y2' ? ' <em>right axis</em>' : ''}</span>`).join('')}${series.some(s => s.band) ? '<span><i class="rib" style="background:' + main[0].color + '"></i>' + bandLabel(series) + '</span>' : ''}</div>` : '';
   el.innerHTML = leg + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${g}${paths}
     <line class="bk-cross" y1="${m.t}" y2="${H - m.b}" x1="-9" x2="-9"/><g class="bk-dots"></g>
     <rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" class="bk-hit"/></svg>`;

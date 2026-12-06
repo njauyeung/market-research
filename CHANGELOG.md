@@ -2,6 +2,17 @@
 
 ## 2026-12-06
 
+**Energy section on the dashboard.** `cloud/energy_dashboard.py` (new) runs right after the `dashboard` step. It builds an Energy section from the `energy` table and inserts it before Screener highlights, with a nav entry. It uses `a0_dashboard.py`'s own helpers (`kpi_tile`, `subsection_html`, `featured_chart_html`) loaded as a library, so the script itself is unchanged. The section has five subsections:
+- Crude: commercial, Cushing, Gulf Coast, SPR, utilization, days of supply.
+- Gasoline: total, RBOB, demand, days of supply.
+- Distillate: total, ULSD, East Coast, demand.
+- Natural gas: Lower 48, South Central salt, East, Midwest.
+- Black Sea / North Sea: JODI tiles.
+
+Five seasonal charts (this year and last year vs the prior 5-year range and average, by week of year) cover commercial crude, Cushing, gasoline, distillate and Lower 48 gas. Tiles are green on a draw or stronger demand. `dashboard_digest.py` now reads the `energy` section; the commentary covers it only in release weeks. `site_assets/bk.js` gives band lines a legend from their own name ("2021-2025 range") instead of always "±1/2/3σ bands".
+
+Files: `cloud/energy_dashboard.py` (new), `cloud/run.py`, `.claude/tools/dashboard_digest.py`, `cloud/site_assets/bk.js`, `.claude/commands/research_dashboard.md`.
+
 **Energy inventories (new).** The daily job has a new step, `energy` (`cloud/energy.py`), that runs right after `update`:
 - **EIA API v2, weekly (53 series).** From the Weekly Petroleum Status Report: crude (US commercial, Cushing, SPR, PADDs 1-5), refinery runs, utilization, production, imports and exports. Gasoline: total, RBOB blending components, finished, PADDs, product supplied. Distillate: total, ULSD (15 ppm and under), the higher-sulfur grades, PADDs, product supplied, exports. Also jet fuel, propane, residual fuel and days of supply. From the Weekly Natural Gas Storage Report: Lower 48, the five regions, and South Central salt vs non-salt. Needs `EIA_API_KEYS` in `.env` / the `SECRETS` secret. Each run re-pulls the last 8 weeks, so EIA's revisions replace the first print. The first run pulls history from 2004.
 - **JODI, monthly.** Closing stocks of crude, gasoline and gasoil/diesel for the Black Sea / Caspian countries (RU, KZ, AZ, TR, RO, BG, UA, GE) and the North Sea / ARA countries (NL, BE, DE, FR, IT, GB, NO). No key. Downloaded at most once every 6 days.

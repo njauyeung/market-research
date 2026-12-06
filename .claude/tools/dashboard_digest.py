@@ -36,7 +36,7 @@ from bs4 import BeautifulSoup
 DASHBOARD_DIR = os.path.join("02. Outputs", "D. Dashboard")
 
 SECTION_ORDER = ["gdp", "labor", "housing", "liquidity", "interest-rates",
-                 "consumer", "equities", "commodities", "screener-highlights"]
+                 "consumer", "equities", "commodities", "energy", "screener-highlights"]
 
 
 def latest_dashboard_path(root: str = ".") -> str:

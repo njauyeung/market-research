@@ -47,6 +47,8 @@ DATASETS = {
     'D. Alternative Data/01. CFTC CoT':     dict(table='cftc_cot',           id='series_id',    mode='replace'),
     'E. Polymarket':                        dict(table='polymarket',         id='keyword',      mode='replace'),
     'E. Polymarket/history':                dict(table='polymarket_history', id='condition_id', mode='replace'),
+    # written by cloud/energy.py (not the original scripts): EIA weekly + JODI monthly
+    'F. Energy':                            dict(table='energy',             id='series_id',    mode='replace'),
 }
 
 # Rows copied from the remote database into the run's working database.
@@ -78,6 +80,8 @@ RATE_LIMITS = {
     'boc':          [(1, 2), (MINUTE, 60)],                                    # unpublished
     'cnbc':         [(1, 1), (MINUTE, 20)],                                    # unpublished
     'google_gemini': [(MINUTE, 8), (DAY, 10)],                                 # keeps the existing 10/day
+    'eia':          [(1, 2), (MINUTE, 60), (HOUR, 1500)],                      # unpublished; key is suspended briefly if exceeded
+    'jodi':         [(1, 1), (MINUTE, 20)],                                    # static CSV downloads
 }
 # Seconds to pause after a Yahoo 429; doubles on each repeat, up to the max.
 BACKOFF_START, BACKOFF_MAX = 60, 900
@@ -100,7 +104,7 @@ JOBS = {
                  'polymarket', 'cftc', 'usas', 'usas_awards', 'usda'},
         budget_min=int(os.environ.get('DAILY_BUDGET_MIN', 150)),
         yahoo_reserve_min=20,
-        steps=['update', 'repair', 'quote_test', 'screeners', 'dashboard', 'research_data'],
+        steps=['update', 'energy', 'repair', 'quote_test', 'screeners', 'dashboard', 'research_data'],
     ),
     'options': dict(
         sources={'options_chain', 'implied_volatility'},

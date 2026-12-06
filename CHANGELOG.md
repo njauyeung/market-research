@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-06
+
+**Energy inventories (new).** The daily job has a new step, `energy` (`cloud/energy.py`), that runs right after `update`:
+- **EIA API v2, weekly (53 series).** From the Weekly Petroleum Status Report: crude (US commercial, Cushing, SPR, PADDs 1-5), refinery runs, utilization, production, imports and exports. Gasoline: total, RBOB blending components, finished, PADDs, product supplied. Distillate: total, ULSD (15 ppm and under), the higher-sulfur grades, PADDs, product supplied, exports. Also jet fuel, propane, residual fuel and days of supply. From the Weekly Natural Gas Storage Report: Lower 48, the five regions, and South Central salt vs non-salt. Needs `EIA_API_KEYS` in `.env` / the `SECRETS` secret. Each run re-pulls the last 8 weeks, so EIA's revisions replace the first print. The first run pulls history from 2004.
+- **JODI, monthly.** Closing stocks of crude, gasoline and gasoil/diesel for the Black Sea / Caspian countries (RU, KZ, AZ, TR, RO, BG, UA, GE) and the North Sea / ARA countries (NL, BE, DE, FR, IT, GB, NO). No key. Downloaded at most once every 6 days.
+- Both are stored in a new `energy` table (series_id, date, value, source). Each series has a registry row (sources `eia` and `jodi`) carrying `new_period_seen`, the run date its latest period first appeared.
+- `research_data` also writes `energy_digest.json`. Per series it has the latest value, the weekly change, year ago, and the 5-year average and range for the same week; a `releases` block flags whether each report is new this run.
+- `.claude/commands/research_dashboard.md`: the commentary gets an Energy inventories section in release weeks.
+
+Files: `cloud/energy.py` (new), `cloud/settings.py` (dataset, `eia`/`jodi` rate limits, daily step), `cloud/run.py`, `cloud/research_data.py`, `cloud/audit.py`, `.env.example`, `.github/workflows/daily.yml` (steps hint), `.claude/commands/research_dashboard.md`, `README.md`.
+
 ## 2026-12-05
 
 **Site.** The landing hero's caustics background is replaced by Kokonut UI's Background Paths ("Calm by default", MIT, from njauyeung/ui-ux-library), ported to plain JS: `cloud/site_assets/paths.js` (new), `site.css` (neutral hero colours, masked line layer), `publish.py` (hero markup). `caustics.js` removed.

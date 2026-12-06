@@ -10,6 +10,9 @@ read them straight from the repo (they can't reach MotherDuck):
                           run_screener.py, with the top 5 flagged for write-ups
   health.json             data freshness per source, stale dashboard symbols,
                           and the latest daily/options runs from run_log
+  energy_digest.json      EIA weekly petroleum + gas storage and JODI monthly
+                          stocks: latest, weekly change, year ago, 5-year
+                          average/range, and whether each report is new this run
 """
 import datetime as dt
 import json
@@ -26,7 +29,8 @@ OUT_DIR = settings.OUTPUTS_DIR / 'E. Research Data'
 # registry frequency. Monthly/quarterly series are dated at the start of the
 # period and published weeks after it ends (October CPI is dated 10-01 and
 # released mid-November), so their limits include the period plus the lag.
-STALE_DAYS = {'daily': 5, 'weekly': 16, 'monthly': 80, 'quarterly': 200, 'annual': 550, 'yearly': 550}
+STALE_DAYS = {'daily': 5, 'weekly': 16, 'monthly': 80, 'monthly_lagged': 130,   # JODI: ~2 months behind
+              'quarterly': 200, 'annual': 550, 'yearly': 550}
 
 
 def _today():
@@ -183,3 +187,8 @@ def run_inputs():
 
 def run_health(store, memory):
     _write('health', lambda: health(store, memory.registry))
+
+
+def run_energy(store, memory):
+    from . import energy
+    _write('energy_digest', lambda: energy.digest(store.con, memory.registry))

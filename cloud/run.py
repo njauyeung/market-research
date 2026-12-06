@@ -1,7 +1,7 @@
 """Run a pipeline job: python -m cloud.run daily|options
 
-daily   - update prices, economic and alternative data, run the screeners,
-          build the HTML dashboard (then cloud.publish builds the site)
+daily   - update prices, economic and alternative data, EIA/JODI energy
+          inventories (cloud/energy.py), run the screeners, build the HTML dashboard (then cloud.publish builds the site)
 options - update the full options chain (every expiration) and implied vol
 
 Each step runs the original script from `03. Automation` unchanged, with the
@@ -84,7 +84,7 @@ def main():
         LIMITERS.get(service).preload(used)
     memory = runtime.install(store, job, registry)
 
-    timings, errors, rows_added, repair_summary = {}, {}, 0, None
+    timings, errors, rows_added, repair_summary, energy_summary = {}, {}, 0, None, None
     if 'update' not in steps:
         memory.widen()
     for step in steps:
@@ -98,9 +98,15 @@ def main():
                 repair_summary = repair.run(store, budget_min=settings.REPAIR_BUDGET_MIN,
                                             since=settings.REPAIR_SINCE)
                 rows_added += repair_summary.get('rows_synced', 0)
+            elif step == 'energy':
+                from . import energy
+                energy_summary = energy.run(store, memory.registry)
+                rows_added += energy_summary.get('rows_synced', 0)
+                store.save_registry(memory.finalize())
             elif step == 'research_data':
                 from . import research_data
                 research_data.run_inputs()
+                research_data.run_energy(store, memory)
             else:
                 _run_script(step)
         except SystemExit:
@@ -125,7 +131,8 @@ def main():
     store.log_run(run_id=run_id, job=job, started_at=started, finished_at=finished, status=status,
                   series_attempted=runtime.STATE['attempted'],
                   series_skipped_budget=runtime.STATE['skipped'], rows_added=rows_added,
-                  details=dict(timings=timings, rate_limits=stats, errors=list(errors), repair=repair_summary))
+                  details=dict(timings=timings, rate_limits=stats, errors=list(errors), repair=repair_summary,
+                              energy=energy_summary))
     if 'research_data' in steps:
         from . import research_data
         research_data.run_health(store, memory)   # after log_run, so this run is included
@@ -133,7 +140,7 @@ def main():
 
     summary = dict(run_id=run_id, status=status, minutes=round((finished - started).total_seconds() / 60, 1),
                    series_attempted=runtime.STATE['attempted'], series_skipped_budget=runtime.STATE['skipped'],
-                   rows_added=rows_added, repair=repair_summary, timings_s=timings, rate_limits=stats)
+                   rows_added=rows_added, repair=repair_summary, energy=energy_summary, timings_s=timings, rate_limits=stats)
     print(json.dumps(summary, indent=2, default=str))
     (settings.OUTPUTS_DIR / f'_run_summary_{job}.json').write_text(json.dumps(summary, indent=2, default=str))
     sys.exit(1 if errors else 0)

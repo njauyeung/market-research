@@ -125,7 +125,7 @@ def main():
         mism = {}
         src_table = {'yahoo': 'prices_daily', 'fred': 'economic', 'bls': 'economic', 'boc': 'economic',
                      'options_chain': 'options_chain', 'implied_volatility': 'implied_volatility',
-                     'cftc': 'cftc_cot', 'usda': 'usda'}
+                     'cftc': 'cftc_cot', 'usda': 'usda', 'eia': 'energy', 'jodi': 'energy'}
         for src, t in src_table.items():
             if t not in tables:
                 continue

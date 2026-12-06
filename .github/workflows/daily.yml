@@ -15,7 +15,7 @@ on:
         description: 'Time budget for the data update, minutes (default 150)'
         required: false
       steps:
-        description: 'Steps to run (default update,repair,quote_test,screeners,dashboard,research_data)'
+        description: 'Steps to run (default update,energy,repair,quote_test,screeners,dashboard,research_data)'
         required: false
       repair_budget_min:
         description: 'Time budget for filling missing price days, minutes (default 25)'

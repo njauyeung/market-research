@@ -37,7 +37,7 @@ Also published, linked from inside the tabs: the raw screener tables (`screeners
 | Job | When (Toronto time) | What it does | Time limit |
 |---|---|---|---|
 | Options | Tue–Sat 12:17 am | Saves a full options-chain snapshot (every expiration) for about 3,600 tickers | 150 min |
-| Daily | Tue–Sat 2:43 am (backup 4:43 am) | Updates prices (about 7,900 tickers), economic and alternative data through the previous close; fills missing days inside price history; tests the multi-symbol quote; runs the screeners; builds the dashboard; publishes the site and commits that day to `reports/` | 150 min for the update, 25 min for gap repair, 5 h for the whole job |
+| Daily | Tue–Sat 2:43 am (backup 4:43 am) | Updates prices (about 7,900 tickers), economic and alternative data through the previous close; pulls EIA weekly petroleum and natural gas inventories and JODI monthly stocks (`cloud/energy.py`); fills missing days inside price history; tests the multi-symbol quote; runs the screeners; builds the dashboard; publishes the site and commits that day to `reports/` | 150 min for the update, 25 min for gap repair, 5 h for the whole job |
 
 GitHub sometimes drops scheduled runs, so the schedules are off the hour, the daily job has a backup trigger, and a Claude scheduled task ("Pipeline kick-off", 12:31 am) dispatches both jobs with `if_missing=true`. `.github/scripts/toronto_guard.sh` lets only the first trigger of each night run.
 
@@ -56,6 +56,7 @@ cloud/                 runs the original scripts in the cloud:
   ratelimit.py         one shared limiter per site, several time windows at once
   db.py                MotherDuck connection, registry, sync of new rows
   run.py               python -m cloud.run daily|options
+  energy.py            EIA weekly petroleum + gas storage, JODI monthly stocks -> `energy` table + energy_digest.json
   publish.py           builds reports/ (history) and site/ (GitHub Pages)
   quote_test.py        tests Yahoo's multi-symbol quote (many tickers per request)
   seed_motherduck.py   one-time upload of the Parquet data + registry
@@ -63,7 +64,7 @@ reports/               committed daily history: screeners (CSV + HTML) and dashb
 .github/workflows/     daily.yml, options.yml
 ```
 
-**Data (MotherDuck database `market_research`):** one table per dataset (`prices_daily`, `options_chain`, `economic`, `fundamentals`, `insiders`, `alternative`, `usa_spending`, `cftc_cot`, `polymarket`, ...), plus:
+**Data (MotherDuck database `market_research`):** one table per dataset (`prices_daily`, `options_chain`, `economic`, `energy`, `fundamentals`, `insiders`, `alternative`, `usa_spending`, `cftc_cot`, `polymarket`, ...), plus:
 - `series_registry`: one row per series, with its last observation, rows pulled, status, last error and consecutive empty pulls
 - `run_log`: every run, with its timing, rows added and rate-limit stats
 - `api_usage`: requests per service per day
@@ -80,6 +81,7 @@ Price bars and options snapshots are append-only: each run adds only rows newer 
 | SEC | 10 requests/s |
 | Polymarket | Per 10-second windows |
 | CFTC (Socrata) | About 1,000 requests/h |
+| EIA | Unpublished (the key is suspended for a cool-down if exceeded), so 2/s and 60/min |
 | Yahoo | Unpublished, so the settings are conservative |
 
 Yahoo is counted per HTTP request. On its first 429 response, every thread pauses (60 s, doubling up to 15 min) and the rate is halved for 30 minutes.

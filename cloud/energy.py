@@ -38,6 +38,8 @@ from .ratelimit import LIMITERS
 TABLE = 'energy'
 EIA_URL = 'https://api.eia.gov/v2/seriesid/{route}'
 JODI_URL = 'https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/{kind}/{year}.csv'
+# the current, still-updating year is published under a different name (e.g. primary/primaryyear2026.csv)
+JODI_URL_CURRENT = 'https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/{kind}/{kind}year{year}.csv'
 REVISION_WEEKS = 8
 FIRST_PULL_START = '2004-01-01'   # Cushing starts in 2004; 20+ years covers any 5-year comparison
 
@@ -122,6 +124,7 @@ JODI_PRODUCTS = {   # product code -> (file kind, label)
     'GASDIES': ('secondary', 'gasoil/diesel'),
 }
 JODI_REFRESH_DAYS = 6
+JODI_STALE_DAYS = 130   # same as research_data.STALE_DAYS['monthly_lagged']
 
 GROUP_TITLES = {
     'crude': 'Crude oil stocks', 'crude_flows': 'Crude supply and refining',
@@ -289,12 +292,20 @@ def _jodi_due(registry):
     if not stamps:
         return True
     last = pd.to_datetime(max(stamps), errors='coerce')
-    return pd.isna(last) or (pd.Timestamp.now() - last).days >= JODI_REFRESH_DAYS
+    if pd.isna(last) or (pd.Timestamp.now() - last).days >= JODI_REFRESH_DAYS:
+        return True
+    # while the newest stored month is stale (JODI lags ~2 months), try again every run
+    newest = pd.to_datetime(max((v.get('last_observation_date') or '') for v in registry.values()
+                                if v.get('source') == 'jodi') or None, errors='coerce')
+    return pd.isna(newest) or (pd.Timestamp.now() - newest).days > JODI_STALE_DAYS
 
 
 def _jodi_frame(kind, year):
     LIMITERS.get('jodi').acquire()
     r = requests.get(JODI_URL.format(kind=kind, year=year), timeout=180)
+    if r.status_code == 404:
+        LIMITERS.get('jodi').acquire()
+        r = requests.get(JODI_URL_CURRENT.format(kind=kind, year=year), timeout=180)
     if r.status_code == 404:
         return None
     r.raise_for_status()
@@ -323,6 +334,9 @@ def update_jodi(store, registry, force=False):
                 f = _jodi_frame(kind, y)
                 if f is not None:
                     frames.append(f)
+                elif y < year:   # the current year can be absent in January; an earlier one should not be
+                    errors[f'{kind}/{y}'] = 'HTTP 404 under both file names'
+                    print(f'[energy] jodi {kind}/{y}: not found')
             except Exception as e:
                 errors[f'{kind}/{y}'] = f'{type(e).__name__}: {str(e)[:200]}'
                 print(f'[energy] jodi {kind}/{y}: {errors[f"{kind}/{y}"]}')

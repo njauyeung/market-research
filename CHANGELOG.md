@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08
+
+**Symptom.** First nightly run with the `energy` step (daily run 47995005910): JODI loaded 39 series but every one ends at 2025-12, so `health.json` shows jodi 100% stale and the dashboard's Black Sea / North Sea tiles are almost a year old. The log shows no error.
+
+**Cause.** JODI publishes the current, still-updating year under a different file name (`annual-csv/primary/primaryyear2026.csv`, `secondary/secondaryyear2026.csv`; earlier years are `{year}.csv`, per https://www.jodidata.org/oil/database/data-downloads.aspx). `cloud/energy.py` asked for `.../2026.csv`, got a 404 and skipped it silently. And because the registry was stamped refreshed, the 6-day refresh gate would have kept the next pull off until Dec 14.
+
+**Fix.** `cloud/energy.py`:
+- `_jodi_frame` falls back to `{kind}year{year}.csv` when `{year}.csv` is a 404.
+- A 404 under both names for a past year is now recorded as a file error, not skipped silently.
+- `_jodi_due` also re-downloads while the newest stored month is older than 130 days (the health check's `monthly_lagged` threshold), so tonight's run picks up 2026.
+
+To be confirmed by the next run: jodi `pct_stale` should fall to 0 and `energy_digest.json` `releases.jodi.latest_month` should be about 2026-09/10.
+
+Files: `cloud/energy.py`.
+
 ## 2026-12-06
 
 **Energy section on the dashboard.** `cloud/energy_dashboard.py` (new) runs right after the `dashboard` step. It builds an Energy section from the `energy` table and inserts it before Screener highlights, with a nav entry. It uses `a0_dashboard.py`'s own helpers (`kpi_tile`, `subsection_html`, `featured_chart_html`) loaded as a library, so the script itself is unchanged. The section has five subsections:

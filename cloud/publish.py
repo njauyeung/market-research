@@ -227,6 +227,13 @@ def _archived_files(date):
 def archive(date):
     """Copy today's outputs into reports/<date>/ (the committed history)."""
     folder_files, dashboard = collect_today(date)
+    data_dir = settings.OUTPUTS_DIR / 'E. Research Data'
+    if dashboard is None and not any(folder_files.values()) and not (data_dir.exists() and any(data_dir.glob('*.json'))):
+        # A run that failed before producing anything (e.g. the database was unreachable)
+        # must not commit an empty reports/<date>/: it would conflict with, and block,
+        # the commit of a later successful run for the same date.
+        print(f'[publish] nothing produced for {date}; not archiving')
+        return
     out = settings.REPORTS_DIR / date
     out.mkdir(parents=True, exist_ok=True)
     copied = {}
@@ -242,7 +249,6 @@ def archive(date):
     if dashboard is not None:
         with open(dashboard, 'rb') as src, gzip.open(out / 'dashboard.html.gz', 'wb', compresslevel=9) as dst:
             shutil.copyfileobj(src, dst)
-    data_dir = settings.OUTPUTS_DIR / 'E. Research Data'
     if data_dir.exists():   # inputs for the scheduled write-ups (cloud/research_data.py)
         (out / 'data').mkdir(exist_ok=True)
         for f in data_dir.glob('*.json'):

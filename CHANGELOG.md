@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-09
+
+**Symptom.** Daily run 48236719110 ended `failure` and `reports/2026-12-09/` on main holds only an empty `screeners.html` (no dashboard, no screener CSVs, no `data/`), so the morning write-ups have no inputs. The pipeline step itself succeeded on attempt 2 (62.7 min, 0 series skipped for budget, 0 rate-limit hits, all steps ok) and the site deployed; only the commit failed.
+
+**Cause.** Attempt 1 of both nightly runs (05:31 UTC) failed in about a minute with `_duckdb.Error: Your MotherDuck trial has ended`. The daily job's `always()` publish/commit steps still archived an empty `reports/2026-12-09/` and pushed it (commit 0ee6852). After access was restored, attempt 2 (06:22 UTC) produced full outputs, but its commit hit an add/add conflict on `reports/2026-12-09/screeners.html` and `reports/manifest.json`. The retry loop didn't abort the half-done rebase, so all five retries failed and the outputs were lost with the runner.
+
+**Fix.**
+- `cloud/publish.py` `archive()`: a run that produced no dashboard, no screener CSVs and no research data no longer creates `reports/<date>/`.
+- `.github/workflows/daily.yml` commit step: rebase with `-X theirs` so a later run's files for the same date win over an earlier run's, and `git rebase --abort` between retries.
+- Started a catch-up run with `steps=screeners,dashboard,research_data` (the database update already completed in attempt 2) to regenerate and commit today's report.
+
+Files: `cloud/publish.py`, `.github/workflows/daily.yml`.
+
 ## 2026-12-08
 
 **Symptom.** First nightly run with the `energy` step (daily run 47995005910): JODI loaded 39 series but every one ends at 2025-12, so `health.json` shows jodi 100% stale and the dashboard's Black Sea / North Sea tiles are almost a year old. The log shows no error.

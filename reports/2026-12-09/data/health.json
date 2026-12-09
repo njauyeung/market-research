@@ -1,0 +1,239 @@
+{
+ "generated": "2026-12-09T11:19:02+00:00",
+ "stale_dashboard_symbols": [],
+ "sources": {
+  "bls": {
+   "series": 4214,
+   "stale": 1184,
+   "never": 0,
+   "examples": [
+    "CUSR0000SEGD01 (2024-09-01)",
+    "CUSR0000SS4501A (2022-03-01)",
+    "CUSR0000SS45031 (2000-05-01)",
+    "CUSR0000SS53022 (2019-12-01)",
+    "CUSR0000SS5702 (2026-09-01)",
+    "CUSR0000SSFV031A (2026-09-01)",
+    "CUUR0000SEGD01 (2024-09-01)",
+    "CUUR0000SEHP (2024-10-01)"
+   ],
+   "pct_stale": 28.1
+  },
+  "cftc": {
+   "series": 12,
+   "stale": 0,
+   "never": 0,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "cnbc": {
+   "series": 1,
+   "stale": 0,
+   "never": 0,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "eia": {
+   "series": 53,
+   "stale": 0,
+   "never": 0,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "fred": {
+   "series": 82,
+   "stale": 11,
+   "never": 0,
+   "examples": [
+    "CCSA (2026-11-21)",
+    "COMREPUSQ159N (2026-04-01)",
+    "DPCERE1Q156NBEA (2026-07-01)",
+    "FEDTARMD (2026-01-01)",
+    "FEDTARRH (2026-01-01)",
+    "FEDTARRL (2026-01-01)",
+    "GFDEBTN (2026-04-01)",
+    "MMMFFAQ027S (2026-04-01)"
+   ],
+   "pct_stale": 13.4
+  },
+  "jodi": {
+   "series": 39,
+   "stale": 7,
+   "never": 0,
+   "examples": [
+    "JODI_RO_CRUDEOIL (2026-07-01)",
+    "JODI_RO_GASDIES (2026-07-01)",
+    "JODI_RO_GASOLINE (2026-07-01)",
+    "JODI_RU_GASDIES (2021-12-01)",
+    "JODI_RU_GASOLINE (2021-12-01)",
+    "JODI_UA_GASDIES (2022-01-01)",
+    "JODI_UA_GASOLINE (2022-01-01)"
+   ],
+   "pct_stale": 17.9
+  },
+  "options_chain": {
+   "series": 3584,
+   "stale": 180,
+   "never": 0,
+   "examples": [
+    "ACA (2026-10-30)",
+    "ACH (2026-11-13)",
+    "ACLX (2026-05-20)",
+    "ACVA (2026-10-26)",
+    "AMWD (2026-06-04)",
+    "ANY (2026-09-17)",
+    "APLS (2026-04-26)",
+    "ARBK (2026-07-16)"
+   ],
+   "pct_stale": 5.0
+  },
+  "polymarket": {
+   "series": 13,
+   "stale": 2,
+   "never": 0,
+   "examples": [
+    "Bitcoin (2026-07-31)",
+    "Israel (2026-04-15)"
+   ],
+   "pct_stale": 15.4
+  },
+  "sec": {
+   "series": 5839,
+   "stale": 1117,
+   "never": 0,
+   "examples": [
+    "AAM (2025-11-07)",
+    "AATC (2022-11-16)",
+    "ABEV (2026-03-03)",
+    "ABIT (2026-05-14)",
+    "ABLZF (2024-02-23)",
+    "ACB (2025-06-18)",
+    "ACIU (2026-03-13)",
+    "ACLX (2026-02-26)"
+   ],
+   "pct_stale": 19.1
+  },
+  "sec_insider": {
+   "series": 751,
+   "stale": 751,
+   "never": 0,
+   "examples": [
+    "A (1970-01-01)",
+    "AA (1970-01-01)",
+    "AACG (1970-01-01)",
+    "AAL (1970-01-01)",
+    "AAME (1970-01-01)",
+    "AAMI (1970-01-01)",
+    "ALL-PI (1970-01-01)",
+    "AMD (1970-01-01)"
+   ],
+   "pct_stale": 100.0
+  },
+  "usas": {
+   "series": 21,
+   "stale": 0,
+   "never": 21,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "usas_awards": {
+   "series": 12,
+   "stale": 12,
+   "never": 0,
+   "examples": [
+    "usas_awards_all (2026-05-02)",
+    "usas_awards_contracts_all (2026-05-02)",
+    "usas_awards_contracts_dhs (2026-05-01)",
+    "usas_awards_contracts_dod (2026-05-01)",
+    "usas_awards_contracts_doe (2026-05-01)",
+    "usas_awards_contracts_gsa (2026-05-02)",
+    "usas_awards_contracts_hhs (2026-05-01)",
+    "usas_awards_contracts_nasa (2026-05-01)"
+   ],
+   "pct_stale": 100.0
+  },
+  "yahoo": {
+   "series": 7949,
+   "stale": 893,
+   "never": 0,
+   "examples": [
+    "AAM (2026-02-04)",
+    "AATRL (2026-01-05)",
+    "ABQQ (2026-02-27)",
+    "ACA (2026-10-22)",
+    "ACH (2026-11-23)",
+    "ACLX (2026-04-29)",
+    "ACVA (2026-10-16)",
+    "ADAD (2026-06-22)"
+   ],
+   "pct_stale": 11.2
+  }
+ },
+ "recent_runs": [
+  {
+   "run_id": "20261209T111051Z-daily-d033f9",
+   "job": "daily",
+   "started_at": "2026-12-09T11:10:51.462",
+   "finished_at": "2026-12-09T11:18:57.639",
+   "status": "ok",
+   "series_attempted": 0,
+   "series_skipped_budget": 0,
+   "rows_added": 0,
+   "details": "{\"timings\": {\"screeners\": 452.0, \"dashboard\": 14.0, \"research_data\": 16.1}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 15, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": null, \"energy\": null}"
+  },
+  {
+   "run_id": "20261209T075719Z-daily-7910e5",
+   "job": "daily",
+   "started_at": "2026-12-09T07:57:19.440",
+   "finished_at": "2026-12-09T08:59:58.853",
+   "status": "ok",
+   "series_attempted": 9030,
+   "series_skipped_budget": 0,
+   "rows_added": 1508691,
+   "details": "{\"timings\": {\"update\": 3007.8, \"energy\": 79.3, \"repair\": 4.3, \"quote_test\": 25.5, \"screeners\": 598.4, \"dashboard\": 16.7, \"research_data\": 21.2}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 8830, \"throttled\": 1322, \"wait_seconds\": 1229.4, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 16.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 76, \"throttled\": 74, \"wait_seconds\": 891.5, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cftc\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 21.5, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cnbc\", \"requests\": 1, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 149, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"eia\", \"requests\": 53, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"jodi\", \"requests\": 6, \"throttled\": 2, \"wait_seconds\": 1.4, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": {\"tickers_with_holes\": 3, \"tickers_done\": 3, \"tickers_left\": 0, \"sessions_missing\": 12, \"sessions_filled\": 0, \"rows_synced\": 0, \"fetch_errors\": 0, \"minutes\": 0.1}, \"energy\": {\"eia\": {\"series\": 53, \"rows\": 93788, \"errors\": {}}, \"jodi\": {\"series\": 35, \"rows\": 721, \"errors\": {}}, \"rows_synced\": 189920}}"
+  },
+  {
+   "run_id": "20261209T062258Z-options-fa5ced",
+   "job": "options",
+   "started_at": "2026-12-09T06:22:58.766",
+   "finished_at": "2026-12-09T07:56:36.929",
+   "status": "ok",
+   "series_attempted": 3584,
+   "series_skipped_budget": 0,
+   "rows_added": 798670,
+   "details": "{\"timings\": {\"update\": 5612.3}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 25657, \"throttled\": 24538, \"wait_seconds\": 168413.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": null, \"energy\": null}"
+  },
+  {
+   "run_id": "20261208T070654Z-daily-00eacf",
+   "job": "daily",
+   "started_at": "2026-12-08T07:06:54.590",
+   "finished_at": "2026-12-08T08:04:30.439",
+   "status": "ok",
+   "series_attempted": 9269,
+   "series_skipped_budget": 0,
+   "rows_added": 1428774,
+   "details": "{\"timings\": {\"update\": 2745.7, \"energy\": 81.8, \"repair\": 4.5, \"quote_test\": 25.9, \"screeners\": 555.1, \"dashboard\": 13.5, \"research_data\": 19.9}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 9074, \"throttled\": 1792, \"wait_seconds\": 1349.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 19.7, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 77, \"throttled\": 75, \"wait_seconds\": 918.3, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cftc\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 15.4, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cnbc\", \"requests\": 1, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 149, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"eia\", \"requests\": 53, \"throttled\": 8, \"wait_seconds\": 0.9, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"jodi\", \"requests\": 14, \"throttled\": 1, \"wait_seconds\": 0.4, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": {\"tickers_with_holes\": 2, \"tickers_done\": 2, \"tickers_left\": 0, \"sessions_missing\": 4, \"sessions_filled\": 0, \"rows_synced\": 0, \"fetch_errors\": 0, \"minutes\": 0.1}, \"energy\": {\"eia\": {\"series\": 53, \"rows\": 93788, \"errors\": {}}, \"jodi\": {\"series\": 39, \"rows\": 2616, \"errors\": {}}, \"rows_synced\": 96404}}"
+  },
+  {
+   "run_id": "20261208T053224Z-options-188175",
+   "job": "options",
+   "started_at": "2026-12-08T05:32:24.013",
+   "finished_at": "2026-12-08T07:06:02.760",
+   "status": "ok",
+   "series_attempted": 3584,
+   "series_skipped_budget": 0,
+   "rows_added": 799507,
+   "details": "{\"timings\": {\"update\": 5612.1}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 25661, \"throttled\": 24379, \"wait_seconds\": 168706.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": null, \"energy\": null}"
+  },
+  {
+   "run_id": "20261205T070646Z-daily-7be404",
+   "job": "daily",
+   "started_at": "2026-12-05T07:06:46.329",
+   "finished_at": "2026-12-05T07:53:11.213",
+   "status": "ok",
+   "series_attempted": 8971,
+   "series_skipped_budget": 0,
+   "rows_added": 1244618,
+   "details": "{\"timings\": {\"update\": 2302.5, \"repair\": 3.8, \"quote_test\": 25.6, \"screeners\": 423.6, \"dashboard\": 10.4, \"research_data\": 9.3}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 8759, \"throttled\": 8267, \"wait_seconds\": 11182.9, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 19.7, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 76, \"throttled\": 74, \"wait_seconds\": 911.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cftc\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 17.2, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cnbc\", \"requests\": 1, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 149, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": {\"tickers\": 0, \"holes\": 0}}"
+  }
+ ]
+}

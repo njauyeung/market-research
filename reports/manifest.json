@@ -1,10 +1,31 @@
 {
-  "updated": "2026-12-09T05:33:20+00:00",
+  "updated": "2026-12-09T11:19:03+00:00",
   "days": [
     {
       "date": "2026-12-09",
-      "dashboard": false,
-      "screeners": []
+      "dashboard": true,
+      "screeners": [
+        "screeners/atr/2026-12-09_atr_screener.csv",
+        "screeners/gainers-losers/2026-12-09_screener_top_gainers.csv",
+        "screeners/gainers-losers/2026-12-09_screener_top_losers.csv",
+        "screeners/iv-atr/2026-12-09_iv_atr_screener.csv",
+        "screeners/iv-high/2026-12-09_iv_high_screener.csv",
+        "screeners/ma200/2026-12-09_ma200_screener_above_ma200.csv",
+        "screeners/ma200/2026-12-09_ma200_screener_below_ma200.csv",
+        "screeners/ma200/2026-12-09_ma200_screener_crossed_above_ma200.csv",
+        "screeners/ma200/2026-12-09_ma200_screener_crossed_below_ma200.csv",
+        "screeners/ma50/2026-12-09_ma50_screener_above_ma50.csv",
+        "screeners/ma50/2026-12-09_ma50_screener_below_ma50.csv",
+        "screeners/ma50/2026-12-09_ma50_screener_crossed_above_ma50.csv",
+        "screeners/ma50/2026-12-09_ma50_screener_crossed_below_ma50.csv",
+        "screeners/momentum-report/2026-12-09_momentum_report_all.csv",
+        "screeners/momentum-report/2026-12-09_momentum_report_tier1_3of3.csv",
+        "screeners/momentum-report/2026-12-09_momentum_report_tier2_2of3.csv",
+        "screeners/momentum/2026-12-09_momentum_screener_high_breakouts.csv",
+        "screeners/momentum/2026-12-09_momentum_screener_low_breakouts.csv",
+        "screeners/momentum/2026-12-09_momentum_screener_near_high_breakouts.csv",
+        "screeners/momentum/2026-12-09_momentum_screener_near_low_breakouts.csv"
+      ]
     },
     {
       "date": "2026-12-08",

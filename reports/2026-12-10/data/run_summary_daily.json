@@ -1,0 +1,16 @@
+{
+  "run_id": "20261210T111003Z-daily-326e94",
+  "status": "ok",
+  "minutes": 8.1,
+  "series_attempted": 0,
+  "series_skipped_budget": 0,
+  "rows_added": 0,
+  "repair": null,
+  "energy": null,
+  "timings_s": {
+    "screeners": 456.1,
+    "dashboard": 12.3,
+    "research_data": 11.4
+  },
+  "rate_limits": []
+}

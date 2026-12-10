@@ -1,0 +1,5 @@
+date,ticker,price,iv,expirations_used,high_15d,low_15d,atr_15d,atr_15d_3x,range_atr_ratio,range_bound_3x,avg_volume
+0,AURA,7.41,140.23,2,8.42,6.51,0.5093,1.5278,3.76,False,788540
+1,UVIX,37.63,178.64,10,78.11,33.69,10.0241,30.0724,4.43,False,3361860
+2,TCBI,88.52,104.88,1,105.89,88.27,3.3526,10.0577,5.26,False,529942
+3,HOPE,11.24,301.9,2,12.68,11.11,0.2959,0.8878,5.3,False,1115957

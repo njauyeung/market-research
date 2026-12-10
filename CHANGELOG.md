@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-10
+
+**Symptom.** No `reports/2026-12-10/`. GitHub fired a Dec 9 daily schedule about 17 hours late, at 7:23 pm Toronto (run 48439248300). It ran (data through the Dec 9 close, healthy: 50 min, 0 skipped, 0 rate-limit hits), but it was filed as `reports/2026-12-09/`, overwriting the morning report the Dec 9 write-ups were based on. Tonight's 00:31 kick-off dispatch then skipped with "a run already started tonight" (run 48480250757), so no report exists for today. The morning write-ups would also stop, since `research/commentary/2026-12-09.md` already exists. And the IV screeners in that run used the Dec 8 options snapshot, because tonight's options run came after it.
+
+**Cause.** `toronto_guard.sh` let automatic starts run from 6 pm. An evening start gets that day's date, and it counts as "tonight's run" for the next 10 hours.
+
+**Fix.** Automatic starts (schedules, `if_missing` dispatches) now run only between midnight and 9 am Toronto. All triggers (12:17 am options, 12:31 am kick-off, 2:43/4:43 am daily) are inside that window. Plain manual runs are unaffected. Started a catch-up run with `steps=screeners,dashboard,research_data` to build `reports/2026-12-10/` from the Dec 9 close and tonight's options snapshot. No price update was needed: the 7:23 pm run already stored the Dec 9 close.
+
+Files: `.github/scripts/toronto_guard.sh`.
+
 ## 2026-12-09
 
 **Symptom.** Daily run 48236719110 ended `failure` and `reports/2026-12-09/` on main holds only an empty `screeners.html` (no dashboard, no screener CSVs, no `data/`), so the morning write-ups have no inputs. The pipeline step itself succeeded on attempt 2 (62.7 min, 0 series skipped for budget, 0 rate-limit hits, all steps ok) and the site deployed; only the commit failed.

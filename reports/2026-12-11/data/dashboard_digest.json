@@ -1,0 +1,816 @@
+{
+ "as_of_file": "2026-12-10",
+ "source_file": "2026-12-10_daily_dashboard.html",
+ "sections": {
+  "gdp": {
+   "title": "GDP",
+   "desc": "Growth composition, federal debt burden, and manufacturing activity.",
+   "tiles": [
+    {
+     "label": "Manufacturing Orders",
+     "series_id": "AMTMNO",
+     "value": "685,447",
+     "delta": "\u25b2 8,200",
+     "direction": "bullish",
+     "meta": "AMTMNO \u00b7 $000,000s, Seasonally Adjusted \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "Debt-to-GDP Ratio",
+     "series_id": "GFDEBTN / GDPC1",
+     "value": "1,625.934",
+     "delta": "\u25b2 10.353",
+     "direction": "bearish",
+     "meta": "GFDEBTN / GDPC1 \u00b7 as of 2026-04-01"
+    }
+   ],
+   "subsections": []
+  },
+  "labor": {
+   "title": "Labor",
+   "desc": "Employment levels, jobless claims, labor force participation, and job openings.",
+   "tiles": [
+    {
+     "label": "Nonfarm Payrolls",
+     "series_id": "PAYEMS",
+     "value": "159,209",
+     "delta": "\u25bc 84",
+     "direction": "bearish",
+     "meta": "PAYEMS \u00b7 000s, Seasonally Adjusted \u00b7 as of 2026-11-01"
+    },
+    {
+     "label": "Initial Jobless Claims",
+     "series_id": "ICSA",
+     "value": "193,000",
+     "delta": "\u25b2 12,000",
+     "direction": "bearish",
+     "meta": "ICSA \u00b7 Seasonally Adjusted \u00b7 as of 2026-12-05"
+    },
+    {
+     "label": "Continued Claims",
+     "series_id": "CCSA",
+     "value": "1,661,000",
+     "delta": "\u25bc 69,000",
+     "direction": "bullish",
+     "meta": "CCSA \u00b7 Seasonally Adjusted \u00b7 as of 2026-11-28"
+    },
+    {
+     "label": "Labor Participation Rate",
+     "series_id": "CIVPART",
+     "value": "61.8",
+     "delta": "\u25bc 0.1",
+     "direction": "bearish",
+     "meta": "CIVPART \u00b7 Percent (%) \u00b7 as of 2026-11-01"
+    },
+    {
+     "label": "Job Openings (JOLTS)",
+     "series_id": "JTSJOL",
+     "value": "7,739",
+     "delta": "\u25b2 216",
+     "direction": "bullish",
+     "meta": "JTSJOL \u00b7 000s, Seasonally Adjusted \u00b7 as of 2026-10-01"
+    }
+   ],
+   "subsections": []
+  },
+  "housing": {
+   "title": "Housing",
+   "desc": "Mortgage rates, construction activity, and commercial real estate credit quality.",
+   "tiles": [
+    {
+     "label": "30Y Fixed Mortgage Rate",
+     "series_id": "MORTGAGE30US",
+     "value": "7.23%",
+     "delta": "\u25b2 0.02%",
+     "direction": "bearish",
+     "meta": "MORTGAGE30US \u00b7 Percent (%) \u00b7 as of 2026-12-10"
+    },
+    {
+     "label": "Housing Starts",
+     "series_id": "HOUST",
+     "value": "1,309",
+     "delta": "\u25b2 88",
+     "direction": "bullish",
+     "meta": "HOUST \u00b7 000s, Seasonally Adjusted Annual Rate \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "Building Permits",
+     "series_id": "PERMIT",
+     "value": "1,297",
+     "delta": "\u25bc 103",
+     "direction": "bearish",
+     "meta": "PERMIT \u00b7 000s, Seasonally Adjusted Annual Rate \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "CRE Delinquency Rate",
+     "series_id": "DRCRELEXFACBS",
+     "value": "1.48%",
+     "delta": "\u25bc 0.05%",
+     "direction": "bullish",
+     "meta": "DRCRELEXFACBS \u00b7 Percent (%) \u00b7 as of 2026-07-01"
+    }
+   ],
+   "subsections": []
+  },
+  "liquidity": {
+   "title": "Liquidity",
+   "desc": "System-wide cash levels \u2014 reverse repo usage, money supply, and money-market fund assets.",
+   "tiles": [
+    {
+     "label": "Reverse Repo (O/N)",
+     "series_id": "RRPONTSYD",
+     "value": "3",
+     "delta": "\u25b2 2",
+     "direction": "neutral",
+     "meta": "RRPONTSYD \u00b7 $000,000,000s, Not Seasonally Adjusted \u00b7 as of 2026-12-10"
+    },
+    {
+     "label": "M2 Money Supply",
+     "series_id": "M2SL",
+     "value": "23,533",
+     "delta": "\u25b2 119",
+     "direction": "bullish",
+     "meta": "M2SL \u00b7 Percent (%) \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "Money Market Fund Assets",
+     "series_id": "MMMFFAQ027S",
+     "value": "8,385,226",
+     "delta": "\u25bc 56,148",
+     "direction": "neutral",
+     "meta": "MMMFFAQ027S \u00b7 $000,000s, Not Seasonally Adjusted \u00b7 as of 2026-07-01"
+    }
+   ],
+   "subsections": []
+  },
+  "interest-rates": {
+   "title": "IR",
+   "desc": "Policy rate, credit spreads, and today's Treasury yield curve.",
+   "tiles": [
+    {
+     "label": "Fed Funds Rate",
+     "series_id": "DFF",
+     "value": "3.89%",
+     "delta": "\u25ac 0.00%",
+     "direction": "neutral",
+     "meta": "DFF \u00b7 Percent (%) \u00b7 as of 2026-12-09"
+    },
+    {
+     "label": "2s10s Spread",
+     "series_id": "T10Y2Y",
+     "value": "0.15pp",
+     "delta": "\u25b2 0.01pp",
+     "direction": "bullish",
+     "meta": "T10Y2Y \u00b7 Percent (%) \u00b7 as of 2026-12-10"
+    },
+    {
+     "label": "3M10Y Spread",
+     "series_id": "T10Y3M",
+     "value": "0.57pp",
+     "delta": "\u25b2 0.03pp",
+     "direction": "bullish",
+     "meta": "T10Y3M \u00b7 Percent (%) \u00b7 as of 2026-12-10"
+    },
+    {
+     "label": "High-Yield OAS",
+     "series_id": "BAMLH0A0HYM2",
+     "value": "3.65%",
+     "delta": "\u25b2 0.05%",
+     "direction": "bearish",
+     "meta": "BAMLH0A0HYM2 \u00b7 Percent (%) \u00b7 as of 2026-12-09"
+    },
+    {
+     "label": "Investment-Grade OAS",
+     "series_id": "BAMLC0A0CM",
+     "value": "0.95%",
+     "delta": "\u25ac 0.00%",
+     "direction": "neutral",
+     "meta": "BAMLC0A0CM \u00b7 Percent (%) \u00b7 as of 2026-12-09"
+    }
+   ],
+   "subsections": []
+  },
+  "consumer": {
+   "title": "Consumer",
+   "desc": "Sentiment, inflation trends, discretionary-vs-staples spending, and risk appetite.",
+   "tiles": [
+    {
+     "label": "Consumer Sentiment (UMich)",
+     "series_id": "UMCSENT",
+     "value": "48.0",
+     "delta": "\u25bc 0.1",
+     "direction": "bearish",
+     "meta": "UMCSENT \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "CPI YoY",
+     "series_id": "CPIAUCSL",
+     "value": "3.7%",
+     "delta": "\u25bc 0.3%",
+     "direction": "bullish",
+     "meta": "CPIAUCSL \u00b7 as of 2026-11-01"
+    },
+    {
+     "label": "PPI YoY",
+     "series_id": "PPIACO",
+     "value": "12.8%",
+     "delta": "\u25bc 0.1%",
+     "direction": "bullish",
+     "meta": "PPIACO \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "Retail Sales YoY",
+     "series_id": "RSAFS",
+     "value": "2.3%",
+     "delta": "\u25b2 0.6%",
+     "direction": "bullish",
+     "meta": "RSAFS \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "Retail Sales ex Auto YoY",
+     "series_id": "RSFSXMV",
+     "value": "3.0%",
+     "delta": "\u25b2 0.9%",
+     "direction": "bullish",
+     "meta": "RSFSXMV \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "Retail Credit YoY",
+     "series_id": "REVOLSL",
+     "value": "3.4%",
+     "delta": "\u25bc 0.9%",
+     "direction": "neutral",
+     "meta": "REVOLSL \u00b7 as of 2026-10-01"
+    },
+    {
+     "label": "Retail Credit Delinquency Rate",
+     "series_id": "DRCCLACBS",
+     "value": "2.83%",
+     "delta": "\u25bc 0.02%",
+     "direction": "bullish",
+     "meta": "DRCCLACBS \u00b7 Percent \u00b7 as of 2026-07-01"
+    }
+   ],
+   "subsections": []
+  },
+  "equities": {
+   "title": "Equities",
+   "desc": "Benchmark index, volatility regime, and how sectors are moving together.",
+   "tiles": [
+    {
+     "label": "S&P 500 (SPY)",
+     "series_id": "SPY",
+     "value": "703.50",
+     "delta": "\u25bc 21.25",
+     "direction": "bearish",
+     "meta": "SPY \u00b7 as of 2026-12-10"
+    },
+    {
+     "label": "Equal-Weight S&P 500 (RSP)",
+     "series_id": "RSP",
+     "value": "212.25",
+     "delta": "\u25bc 6.01",
+     "direction": "bearish",
+     "meta": "RSP \u00b7 as of 2026-12-10"
+    },
+    {
+     "label": "VIX",
+     "series_id": "^VIX",
+     "value": "26.23",
+     "delta": "\u25b2 5.50",
+     "direction": "bullish",
+     "meta": "^VIX \u00b7 as of 2026-12-10"
+    },
+    {
+     "label": "VVIX",
+     "series_id": "^VVIX",
+     "value": "115.52",
+     "delta": "\u25b2 16.19",
+     "direction": "bullish",
+     "meta": "^VVIX \u00b7 as of 2026-12-10"
+    }
+   ],
+   "subsections": []
+  },
+  "commodities": {
+   "title": "Commodities",
+   "desc": "Precious/industrial metals, energy, and agriculture front-month futures, plus a dedicated Spreads category (WTI crack spread, Live Cattle\u2013Lean Hogs) across front month and 5 months out.",
+   "tiles": [],
+   "subsections": [
+    {
+     "title": "Precious Metals",
+     "tiles": [
+      {
+       "label": "Gold",
+       "series_id": "GC=F",
+       "value": "3,693.7",
+       "delta": "\u25bc 52.1",
+       "direction": "bearish",
+       "meta": "GC=F \u00b7 $/oz, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Silver",
+       "series_id": "SI=F",
+       "value": "43.22",
+       "delta": "\u25bc 0.68",
+       "direction": "bearish",
+       "meta": "SI=F \u00b7 $/oz, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Platinum",
+       "series_id": "PL=F",
+       "value": "1,277.4",
+       "delta": "\u25bc 25.8",
+       "direction": "bearish",
+       "meta": "PL=F \u00b7 $/oz, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Palladium",
+       "series_id": "PA=F",
+       "value": "889.5",
+       "delta": "\u25bc 11.2",
+       "direction": "bearish",
+       "meta": "PA=F \u00b7 $/oz, front month \u00b7 as of 2026-12-11"
+      }
+     ],
+     "table_rows": 44
+    },
+    {
+     "title": "Industrial Metals",
+     "tiles": [
+      {
+       "label": "Copper",
+       "series_id": "HG=F",
+       "value": "5.485",
+       "delta": "\u25b2 0.010",
+       "direction": "bullish",
+       "meta": "HG=F \u00b7 $/lb, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Aluminum",
+       "series_id": "ALI=F",
+       "value": "2,875.8",
+       "delta": "\u25bc 11.2",
+       "direction": "bearish",
+       "meta": "ALI=F \u00b7 $/tonne, front month \u00b7 as of 2026-12-10"
+      }
+     ],
+     "table_rows": 22
+    },
+    {
+     "title": "Energy",
+     "tiles": [
+      {
+       "label": "WTI Crude",
+       "series_id": "CL=F",
+       "value": "78.87",
+       "delta": "\u25bc 3.04",
+       "direction": "bearish",
+       "meta": "CL=F \u00b7 $/bbl, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Brent Crude",
+       "series_id": "BZ=F",
+       "value": "86.98",
+       "delta": "\u25bc 3.20",
+       "direction": "bearish",
+       "meta": "BZ=F \u00b7 $/bbl, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "RBOB Gasoline",
+       "series_id": "RB=F",
+       "value": "2.410",
+       "delta": "\u25bc 0.068",
+       "direction": "bearish",
+       "meta": "RB=F \u00b7 $/gal, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Heating Oil / Diesel",
+       "series_id": "HO=F",
+       "value": "3.253",
+       "delta": "\u25bc 0.098",
+       "direction": "bearish",
+       "meta": "HO=F \u00b7 $/gal, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Natural Gas",
+       "series_id": "NG=F",
+       "value": "4.001",
+       "delta": "\u25b2 0.027",
+       "direction": "bullish",
+       "meta": "NG=F \u00b7 $/MMBtu, front month \u00b7 as of 2026-12-11"
+      }
+     ],
+     "table_rows": 33
+    },
+    {
+     "title": "Agriculture",
+     "tiles": [
+      {
+       "label": "Live Cattle",
+       "series_id": "LE=F",
+       "value": "218.00",
+       "delta": "\u25b2 0.82",
+       "direction": "bullish",
+       "meta": "LE=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "Lean Hogs",
+       "series_id": "HE=F",
+       "value": "54.47",
+       "delta": "\u25b2 0.02",
+       "direction": "bullish",
+       "meta": "HE=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "Feeder Cattle",
+       "series_id": "GF=F",
+       "value": "325.33",
+       "delta": "\u25b2 2.53",
+       "direction": "bullish",
+       "meta": "GF=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "Orange Juice",
+       "series_id": "OJ=F",
+       "value": "130.15",
+       "delta": "\u25bc 5.55",
+       "direction": "bearish",
+       "meta": "OJ=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "Cotton",
+       "series_id": "CT=F",
+       "value": "88.78",
+       "delta": "\u25bc 2.51",
+       "direction": "bearish",
+       "meta": "CT=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Coffee",
+       "series_id": "KC=F",
+       "value": "279.55",
+       "delta": "\u25b2 0.80",
+       "direction": "bullish",
+       "meta": "KC=F \u00b7 \u00a2/lb, front month \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "Cocoa",
+       "series_id": "CC=F",
+       "value": "5,147",
+       "delta": "\u25bc 202",
+       "direction": "bearish",
+       "meta": "CC=F \u00b7 $/tonne, front month \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "Lumber",
+       "series_id": "LBR=F",
+       "value": "551.5",
+       "delta": "\u25b2 1.0",
+       "direction": "bullish",
+       "meta": "LBR=F \u00b7 $/mbf, front month \u00b7 as of 2026-12-10"
+      }
+     ],
+     "table_rows": 36
+    },
+    {
+     "title": "Spreads",
+     "tiles": [
+      {
+       "label": "Crack Spread \u2014 Front Month",
+       "series_id": "CL=F / RB=F / HO=F",
+       "value": "34.16",
+       "delta": "\u25bc 0.23",
+       "direction": "neutral",
+       "meta": "CL=F / RB=F / HO=F \u00b7 $/bbl equiv. \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "Crack Spread \u2014 Sep '26",
+       "series_id": "CLU26.NYM/RBU26.NYM/HOU26.NYM",
+       "value": "68.09",
+       "delta": "\u25b2 0.44",
+       "direction": "neutral",
+       "meta": "CLU26.NYM/RBU26.NYM/HOU26.NYM \u00b7 $/bbl equiv. \u00b7 as of 2026-08-20"
+      },
+      {
+       "label": "Crack Spread \u2014 Oct '26",
+       "series_id": "CLV26.NYM/RBV26.NYM/HOV26.NYM",
+       "value": "69.44",
+       "delta": "\u25bc 0.39",
+       "direction": "neutral",
+       "meta": "CLV26.NYM/RBV26.NYM/HOV26.NYM \u00b7 $/bbl equiv. \u00b7 as of 2026-09-22"
+      },
+      {
+       "label": "Crack Spread \u2014 Nov '26",
+       "series_id": "CLX26.NYM/RBX26.NYM/HOX26.NYM",
+       "value": "52.12",
+       "delta": "\u25bc 2.46",
+       "direction": "neutral",
+       "meta": "CLX26.NYM/RBX26.NYM/HOX26.NYM \u00b7 $/bbl equiv. \u00b7 as of 2026-10-20"
+      },
+      {
+       "label": "Crack Spread \u2014 Dec '26",
+       "series_id": "CLZ26.NYM/RBZ26.NYM/HOZ26.NYM",
+       "value": "41.00",
+       "delta": "\u25bc 4.84",
+       "direction": "neutral",
+       "meta": "CLZ26.NYM/RBZ26.NYM/HOZ26.NYM \u00b7 $/bbl equiv. \u00b7 as of 2026-11-20"
+      },
+      {
+       "label": "Crack Spread \u2014 Jan '27",
+       "series_id": "CLF27.NYM/RBF27.NYM/HOF27.NYM",
+       "value": "34.31",
+       "delta": "\u25bc 0.08",
+       "direction": "neutral",
+       "meta": "CLF27.NYM/RBF27.NYM/HOF27.NYM \u00b7 $/bbl equiv. \u00b7 as of 2026-12-11"
+      },
+      {
+       "label": "LE\u2013HE Spread \u2014 Front Month",
+       "series_id": "LE=F - HE=F",
+       "value": "163.53",
+       "delta": "\u25b2 0.80",
+       "direction": "neutral",
+       "meta": "LE=F - HE=F \u00b7 \u00a2/lb \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "LE\u2013HE Spread \u2014 Oct '26",
+       "series_id": "LEV26.CME/HEV26.CME",
+       "value": "152.46",
+       "delta": "\u25b2 2.06",
+       "direction": "neutral",
+       "meta": "LEV26.CME/HEV26.CME \u00b7 \u00a2/lb \u00b7 as of 2026-10-16"
+      },
+      {
+       "label": "LE\u2013HE Spread \u2014 Dec '26",
+       "series_id": "LEZ26.CME/HEZ26.CME",
+       "value": "163.53",
+       "delta": "\u25b2 0.80",
+       "direction": "neutral",
+       "meta": "LEZ26.CME/HEZ26.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "LE\u2013HE Spread \u2014 Feb '27",
+       "series_id": "LEG27.CME/HEG27.CME",
+       "value": "161.50",
+       "delta": "\u25b2 1.72",
+       "direction": "neutral",
+       "meta": "LEG27.CME/HEG27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "LE\u2013HE Spread \u2014 Apr '27",
+       "series_id": "LEJ27.CME/HEJ27.CME",
+       "value": "155.23",
+       "delta": "\u25b2 2.28",
+       "direction": "neutral",
+       "meta": "LEJ27.CME/HEJ27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-10"
+      },
+      {
+       "label": "LE\u2013HE Spread \u2014 Jun '27",
+       "series_id": "LEM27.CME/HEM27.CME",
+       "value": "133.50",
+       "delta": "\u25b2 2.00",
+       "direction": "neutral",
+       "meta": "LEM27.CME/HEM27.CME \u00b7 \u00a2/lb \u00b7 as of 2026-12-10"
+      }
+     ],
+     "table_rows": 13008
+    }
+   ]
+  },
+  "energy": {
+   "title": "Energy",
+   "desc": "Weekly EIA inventories (crude by hub and region, gasoline incl. RBOB, distillate incl. ULSD, natural gas storage) and monthly JODI stocks for the Black Sea and North Sea. Green = draw or stronger demand (supportive for prices); red = build.",
+   "tiles": [],
+   "subsections": [
+    {
+     "title": "Crude Oil",
+     "tiles": [
+      {
+       "label": "US Commercial Crude (ex-SPR)",
+       "series_id": "WCESTUS1",
+       "value": "424.6",
+       "delta": "\u25b2 2.4",
+       "direction": "bearish",
+       "meta": "WCESTUS1 \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Cushing, OK",
+       "series_id": "W_EPC0_SAX_YCUOK_MBBL",
+       "value": "24.5",
+       "delta": "\u25bc 0.5",
+       "direction": "bullish",
+       "meta": "W_EPC0_SAX_YCUOK_MBBL \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Gulf Coast (PADD 3) Crude",
+       "series_id": "WCESTP31",
+       "value": "243.9",
+       "delta": "\u25b2 6.0",
+       "direction": "bearish",
+       "meta": "WCESTP31 \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Strategic Petroleum Reserve",
+       "series_id": "WCSSTUS1",
+       "value": "267.1",
+       "delta": "\u25bc 3.4",
+       "direction": "neutral",
+       "meta": "WCSSTUS1 \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Refinery Utilization",
+       "series_id": "WPULEUS3",
+       "value": "97.7%",
+       "delta": "\u25bc 0.1%",
+       "direction": "neutral",
+       "meta": "WPULEUS3 \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Crude Days of Supply",
+       "series_id": "W_EPC0_VSD_NUS_DAYS",
+       "value": "24.6",
+       "delta": "\u25ac 0.0",
+       "direction": "neutral",
+       "meta": "W_EPC0_VSD_NUS_DAYS \u00b7 days \u00b7 as of 2026-12-04"
+      }
+     ],
+     "table_rows": 0
+    },
+    {
+     "title": "Gasoline (RBOB)",
+     "tiles": [
+      {
+       "label": "Total Motor Gasoline",
+       "series_id": "WGTSTUS1",
+       "value": "223.2",
+       "delta": "\u25b2 4.4",
+       "direction": "bearish",
+       "meta": "WGTSTUS1 \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "RBOB Blending Components",
+       "series_id": "W_EPOBGRR_SAE_NUS_MBBL",
+       "value": "43.3",
+       "delta": "\u25bc 0.2",
+       "direction": "bullish",
+       "meta": "W_EPOBGRR_SAE_NUS_MBBL \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Gasoline Demand (Product Supplied)",
+       "series_id": "WGFUPUS2",
+       "value": "8,559",
+       "delta": "\u25bc 96",
+       "direction": "bearish",
+       "meta": "WGFUPUS2 \u00b7 thousand b/d \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Gasoline Days of Supply",
+       "series_id": "W_EPM0_VSD_NUS_DAYS",
+       "value": "25.7",
+       "delta": "\u25b2 0.6",
+       "direction": "bearish",
+       "meta": "W_EPM0_VSD_NUS_DAYS \u00b7 days \u00b7 as of 2026-12-04"
+      }
+     ],
+     "table_rows": 0
+    },
+    {
+     "title": "Distillate (Diesel / Heating Oil)",
+     "tiles": [
+      {
+       "label": "Total Distillate",
+       "series_id": "WDISTUS1",
+       "value": "112.7",
+       "delta": "\u25b2 5.9",
+       "direction": "bearish",
+       "meta": "WDISTUS1 \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "ULSD (15 ppm and under)",
+       "series_id": "WD0ST_NUS_1",
+       "value": "102.6",
+       "delta": "\u25b2 7.0",
+       "direction": "bearish",
+       "meta": "WD0ST_NUS_1 \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "East Coast (PADD 1) Distillate",
+       "series_id": "WDISTP11",
+       "value": "27.4",
+       "delta": "\u25b2 1.8",
+       "direction": "bearish",
+       "meta": "WDISTP11 \u00b7 million bbl \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Distillate Demand (Product Supplied)",
+       "series_id": "WDIUPUS2",
+       "value": "3,152",
+       "delta": "\u25bc 999",
+       "direction": "bearish",
+       "meta": "WDIUPUS2 \u00b7 thousand b/d \u00b7 as of 2026-12-04"
+      }
+     ],
+     "table_rows": 0
+    },
+    {
+     "title": "Natural Gas Storage",
+     "tiles": [
+      {
+       "label": "Lower 48 Working Gas",
+       "series_id": "NW2_EPG0_SWO_R48_BCF",
+       "value": "3,811",
+       "delta": "\u25bc 23",
+       "direction": "bullish",
+       "meta": "NW2_EPG0_SWO_R48_BCF \u00b7 Bcf \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "South Central Salt",
+       "series_id": "NW2_EPG0_SSO_R33_BCF",
+       "value": "351",
+       "delta": "\u25b2 10",
+       "direction": "bearish",
+       "meta": "NW2_EPG0_SSO_R33_BCF \u00b7 Bcf \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "East",
+       "series_id": "NW2_EPG0_SWO_R31_BCF",
+       "value": "904",
+       "delta": "\u25bc 11",
+       "direction": "bullish",
+       "meta": "NW2_EPG0_SWO_R31_BCF \u00b7 Bcf \u00b7 as of 2026-12-04"
+      },
+      {
+       "label": "Midwest",
+       "series_id": "NW2_EPG0_SWO_R32_BCF",
+       "value": "1,085",
+       "delta": "\u25bc 19",
+       "direction": "bullish",
+       "meta": "NW2_EPG0_SWO_R32_BCF \u00b7 Bcf \u00b7 as of 2026-12-04"
+      }
+     ],
+     "table_rows": 0
+    },
+    {
+     "title": "Black Sea / North Sea (JODI, monthly)",
+     "tiles": [
+      {
+       "label": "Turkey Crude",
+       "series_id": "JODI_TR_CRUDEOIL",
+       "value": "50.0",
+       "delta": "\u25b2 0.8",
+       "direction": "bearish",
+       "meta": "JODI_TR_CRUDEOIL \u00b7 million bbl \u00b7 as of 2026-09-01"
+      },
+      {
+       "label": "Norway Crude",
+       "series_id": "JODI_NO_CRUDEOIL",
+       "value": "18.3",
+       "delta": "\u25bc 0.2",
+       "direction": "bullish",
+       "meta": "JODI_NO_CRUDEOIL \u00b7 million bbl \u00b7 as of 2026-09-01"
+      },
+      {
+       "label": "Netherlands Gasoil/Diesel",
+       "series_id": "JODI_NL_GASDIES",
+       "value": "20.8",
+       "delta": "\u25b2 0.9",
+       "direction": "bearish",
+       "meta": "JODI_NL_GASDIES \u00b7 million bbl \u00b7 as of 2026-09-01"
+      },
+      {
+       "label": "Netherlands Gasoline",
+       "series_id": "JODI_NL_GASOLINE",
+       "value": "6.7",
+       "delta": "\u25bc 0.4",
+       "direction": "bullish",
+       "meta": "JODI_NL_GASOLINE \u00b7 million bbl \u00b7 as of 2026-09-01"
+      }
+     ],
+     "table_rows": 0
+    }
+   ]
+  },
+  "screener-highlights": {
+   "title": "Screener",
+   "desc": "Full ranked table for each key screener \u2014 52-week breakouts, ATR, and high IV range-bound.",
+   "tiles": [],
+   "subsections": [
+    {
+     "title": "52-Week High Breakouts (57 names)",
+     "tiles": [],
+     "table_rows": 57
+    },
+    {
+     "title": "52-Week Low Breakouts (140 names)",
+     "tiles": [],
+     "table_rows": 100
+    },
+    {
+     "title": "Atr Screener (25 names)",
+     "tiles": [],
+     "table_rows": 25
+    }
+   ]
+  }
+ },
+ "file": "2026-12-10_daily_dashboard.html"
+}

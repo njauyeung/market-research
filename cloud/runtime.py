@@ -20,6 +20,10 @@ install(store, job) swaps a few methods on the classes in a1_backtest_data:
    (stored data returned, no API call, no error recorded).
 5. DataLoader pause_seconds -> 0 (the limiter does the pacing) and Plotly
    loaded from its CDN in the dashboard (the vendored file is not in git).
+6. Futures bars (DataLoader.load_symbol, DataUpdateManager.update_series)
+   A futures bar whose session is still trading is dropped, and continuous
+   futures (=F) re-fetch their last stored bar each run so a partial bar
+   saved earlier gets replaced by the final one.
 """
 import json
 import sys
@@ -400,6 +404,64 @@ def _clamp_to_stored(self, series_id, source):
         meta['last_observation_date'] = stored.strftime('%Y-%m-%d')
 
 
+# ── futures bars: drop partial sessions, re-take the last stored bar ────────
+# Commodity futures (CL=F, GC=F, NG=F, CT=F, ...) trade overnight, from about
+# 6 pm ET the evening before. When the nightly job runs at 2-3 am ET, Yahoo
+# already has a bar for that day, covering only a few hours of overnight
+# trading, so the update saved it as that day's "close" (Dec 11: WTI 78.87
+# against a 77.20 settle). update_series only replaces stored bars when the
+# fetch also brings a later date, so with no session after it (the Saturday
+# run, the day after a holiday) the partial bar stayed for good.
+FUTURES_SUFFIXES = ('=F', '.NYM', '.CMX', '.CBT', '.CME', '.NYB')
+FUTURES_SESSION_END_HOUR_ET = 18     # a bar dated today is final once its session ends
+
+
+def _is_futures(symbol):
+    return isinstance(symbol, str) and symbol.upper().endswith(FUTURES_SUFFIXES)
+
+
+def drop_partial_futures_bars(df, now_et=None):
+    """Drop the bars of a futures session that is still trading: any bar dated
+    after today (ET), and today's bar before 6 pm ET."""
+    if df is None or df.empty:
+        return df
+    now_et = now_et if now_et is not None else pd.Timestamp.now(tz='US/Eastern')
+    dates = pd.to_datetime(df['date'] if 'date' in df.columns else df.index)
+    if getattr(dates, 'tz', None) is not None:
+        dates = dates.tz_convert('US/Eastern').tz_localize(None)
+    days = pd.DatetimeIndex(dates).normalize()
+    today = now_et.tz_localize(None).normalize()
+    partial = days > today
+    if now_et.hour < FUTURES_SESSION_END_HOUR_ET:
+        partial = partial | (days == today)
+    return df.loc[~partial] if partial.any() else df
+
+
+def _stored_max_date(series_id, table='prices_daily', idc='ticker'):
+    store = STATE.get('store')
+    if store is None or not store.ensure_table(table) or not store.local_exists(table):
+        return None
+    stored = store.cursor().execute(f"SELECT max(date) FROM {_q(table)} WHERE {_q(idc)} = ?", [series_id]).fetchone()[0]
+    return None if stored is None else pd.Timestamp(stored).normalize()
+
+
+def _refetch_last_futures_bar(self, series_id, source):
+    """For continuous futures (=F), start the update one day before the last
+    stored bar. That bar then counts as new, so update_series saves the fresh
+    copy over the stored one (keep='last') even when no later session exists.
+    Only for =F: an expired dated contract would otherwise never be marked
+    empty and retired."""
+    if source != 'yahoo' or not (isinstance(series_id, str) and series_id.upper().endswith('=F')):
+        return
+    meta = self.metadata.get(f'yahoo_price_{series_id}')
+    if not meta or not meta.get('last_observation_date'):
+        return
+    stored = _stored_max_date(series_id)
+    if stored is None:
+        return
+    meta['last_observation_date'] = (stored - pd.Timedelta(days=1)).strftime('%Y-%m-%d')
+
+
 def make_update_patches(DataUpdateManager):
     orig, orig_multi = DataUpdateManager.update_series, DataUpdateManager.update_series_multiple
 
@@ -415,6 +477,10 @@ def make_update_patches(DataUpdateManager):
             _clamp_to_stored(self, series_id, source)
         except Exception as e:     # a check, never a reason to skip the update
             print(f'[runtime] stored-date check failed for {series_id}: {e}')
+        try:
+            _refetch_last_futures_bar(self, series_id, source)
+        except Exception as e:     # same: never a reason to skip the update
+            print(f'[runtime] futures last-bar refetch setup failed for {series_id}: {e}')
         try:
             return orig(self, *args, **kwargs)
         except DailyCapReached as e:
@@ -441,6 +507,17 @@ def make_loader_patch(DataLoader):
         kwargs['pause_seconds'] = 0
         orig(self, *args, **kwargs)
     DataLoader.__init__ = __init__
+
+    orig_load = DataLoader.load_symbol
+
+    def load_symbol(self, symbol, *args, **kwargs):
+        df = orig_load(self, symbol, *args, **kwargs)
+        source = kwargs.get('source', args[0] if args else None)
+        api_load = kwargs.get('api_load', args[2] if len(args) > 2 else True)
+        if source == 'yahoo' and api_load and _is_futures(symbol):
+            df = drop_partial_futures_bars(df)
+        return df
+    DataLoader.load_symbol = load_symbol
 
 
 def patch_plotly_cdn():

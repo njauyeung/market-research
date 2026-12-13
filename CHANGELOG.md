@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-13
+
+**Symptom.** In `reports/2026-12-12/` the gold, silver, platinum, palladium, copper, WTI, Brent, RBOB, heating oil, natural gas and cotton tiles are identical to the Dec 11 report (WTI 78.87 ▼3.04 in both, against an actual Dec 11 settle of 77.20). Daily run 48936715886 logged `No new data - Data Loaded from Existing` for `CL=F`, `BZ=F`, `GC=F`, `SI=F`, `HG=F`, `NG=F`, `RB=F`, `HO=F` and `CT=F`. Coffee, cocoa, orange juice, cattle, lumber and aluminum updated normally. No error was raised, and `health.json` showed nothing stale.
+
+**Cause.** These futures trade overnight, from about 6 pm ET the evening before. The Dec 11 run (about 2 am ET) saved Yahoo's Dec 11 bar, which held only a few hours of overnight trading. `update_series` re-fetches a 5-day overlap, but it saves the overlapping rows only when the fetch also brings a later date. On Saturday there was no later session, so the final Dec 11 bar was thrown away and the overnight one stayed. On other weekdays the next run did replace yesterday's bar, but the newest futures value on each dashboard was always a 2 am overnight price, not a settlement. Products that hadn't opened by 2 am (coffee, cocoa, OJ, livestock) never got a partial bar, which is why they were fine. Moving the schedule can't fix it: these markets are closed only from about 5 to 6 pm ET.
+
+**Fix.** Patch in `cloud/runtime.py` (the original scripts are unchanged):
+- `DataLoader.load_symbol`: for futures (`=F`, `.NYM`, `.CMX`, `.CBT`, `.CME`, `.NYB`), drop bars whose session is still trading: any bar dated after today (ET), and today's bar before 6 pm ET. A 2 am run now shows the previous day's settlement, correctly dated.
+- `DataUpdateManager.update_series`: for continuous futures (`=F`), start the fetch one day before the last stored bar, so that bar is always replaced by the fresh copy, even when no later session exists. This also repairs the Dec 11 bars already stored, on the next run. Dated contracts are left out so an expired contract still gets marked empty and retired.
+
+Checked with a simulation that runs the real `update_series` against fake Yahoo responses: unpatched, it reproduces the frozen 78.87. Patched, the Friday run stores through Dec 10, the Saturday run stores the 77.20 settle, and a stored 78.87 bar is replaced on the next run without losing later sessions. Stocks are unaffected.
+
+Files: `cloud/runtime.py`.
+
 ## 2026-12-10
 
 **Symptom.** No `reports/2026-12-10/`. GitHub fired a Dec 9 daily schedule about 17 hours late, at 7:23 pm Toronto (run 48439248300). It ran (data through the Dec 9 close, healthy: 50 min, 0 skipped, 0 rate-limit hits), but it was filed as `reports/2026-12-09/`, overwriting the morning report the Dec 9 write-ups were based on. Tonight's 00:31 kick-off dispatch then skipped with "a run already started tonight" (run 48480250757), so no report exists for today. The morning write-ups would also stop, since `research/commentary/2026-12-09.md` already exists. And the IV screeners in that run used the Dec 8 options snapshot, because tonight's options run came after it.

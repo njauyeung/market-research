@@ -1776,6 +1776,10 @@ class YahooFinanceTickers:
         if option_type in ('puts', 'both'):
             frames.append(_normalize(chain.puts, 'put'))
 
+        # BUG FIX: an expiry with no calls and no puts gives two empty, column-less
+        # frames; sorting their concat raised KeyError('option_type') and lost the
+        # whole ticker's snapshot. Drop empty frames so that expiry is just skipped.
+        frames = [f for f in frames if not f.empty]
         if not frames:
             return pd.DataFrame()
 

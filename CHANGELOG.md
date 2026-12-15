@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-15
+
+**Symptom.** Every options run ends with the same tickers logging `Error or empty snapshot — 'option_type'` and saving nothing: CHTR, CLBK, FOXA, KMB, PMCB, REAX, RGEN, RIG, SMSI in runs 49471709077 (Dec 15) and 48936671811 (Dec 12), plus INVZ in an earlier run. These are optionable names (KMB, CHTR, FOXA, RIG), so their options snapshots and IV screener inputs go stale. Each one is also retried three times over its full chain.
+
+**Cause.** Bug in the original script: `YahooAPI.get_options_chain` (`03. Automation/a1_backtest_data.py`). When one expiration returns no calls and no puts, `_normalize` returns two empty, column-less frames, and `sort_values(['option_type', 'strike'])` on their concat raises `KeyError('option_type')`. `load_options_chain` loops over every expiry, so a single empty expiry throws away the whole ticker. Reproduced locally: `pd.concat([DataFrame(), DataFrame()]).sort_values(['option_type','strike'])` raises `KeyError: 'option_type'`.
+
+**Fix.** Empty frames are dropped before the concat; an expiry with no contracts now returns an empty frame and is skipped like any other empty expiry. This is a three-line change to the original script, since the fault is in its own logic. To be confirmed by the next options run (the 9 tickers should log `Snapshot saved`).
+
+Files: `03. Automation/a1_backtest_data.py`.
+
 ## 2026-12-13
 
 **Symptom.** In `reports/2026-12-12/` the gold, silver, platinum, palladium, copper, WTI, Brent, RBOB, heating oil, natural gas and cotton tiles are identical to the Dec 11 report (WTI 78.87 ▼3.04 in both, against an actual Dec 11 settle of 77.20). Daily run 48936715886 logged `No new data - Data Loaded from Existing` for `CL=F`, `BZ=F`, `GC=F`, `SI=F`, `HG=F`, `NG=F`, `RB=F`, `HO=F` and `CT=F`. Coffee, cocoa, orange juice, cattle, lumber and aluminum updated normally. No error was raised, and `health.json` showed nothing stale.

@@ -1,0 +1,106 @@
+{
+  "run_id": "20261216T070658Z-daily-3c2ffc",
+  "status": "ok",
+  "minutes": 76.8,
+  "series_attempted": 14733,
+  "series_skipped_budget": 0,
+  "rows_added": 1956528,
+  "repair": {
+    "tickers_with_holes": 1,
+    "tickers_done": 1,
+    "tickers_left": 0,
+    "sessions_missing": 6,
+    "sessions_filled": 0,
+    "rows_synced": 0,
+    "fetch_errors": 0,
+    "minutes": 0.1
+  },
+  "energy": {
+    "eia": {
+      "series": 53,
+      "rows": 93841,
+      "errors": {}
+    },
+    "jodi": {
+      "series": 35,
+      "rows": 721,
+      "errors": {}
+    },
+    "rows_synced": 656732
+  },
+  "timings_s": {
+    "update": 3464.9,
+    "energy": 646.4,
+    "repair": 4.2,
+    "quote_test": 25.6,
+    "screeners": 433.1,
+    "dashboard": 11.1,
+    "research_data": 15.3
+  },
+  "rate_limits": [
+    {
+      "service": "yahoo",
+      "requests": 14518,
+      "throttled": 13249,
+      "wait_seconds": 12572.1,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "usa_spending",
+      "requests": 12,
+      "throttled": 10,
+      "wait_seconds": 23.2,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "fred",
+      "requests": 76,
+      "throttled": 74,
+      "wait_seconds": 906.2,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "cftc",
+      "requests": 12,
+      "throttled": 10,
+      "wait_seconds": 19.1,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "cnbc",
+      "requests": 1,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "bls",
+      "requests": 149,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "eia",
+      "requests": 53,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "jodi",
+      "requests": 6,
+      "throttled": 2,
+      "wait_seconds": 0.9,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    }
+  ]
+}

@@ -128,6 +128,31 @@ def screener_sections(data_date):
 
 
 # ── health ───────────────────────────────────────────────────────────────────
+def _behind_quote(store, registry, already):
+    """Dashboard symbols whose stored bars end before the session in tonight's
+    Yahoo quote (the quote_test step runs before this one). The 5-day rule in
+    health() misses a one-session lag: on Dec 16 Yahoo's history endpoint had
+    no Dec 15 bars, so SPY and the dashboard stayed at Dec 14 with nothing
+    flagged. Only past sessions count (quote date before the run's UTC date)."""
+    try:
+        today = dt.datetime.now(dt.timezone.utc).date()
+        rows = store.con.execute(
+            "SELECT symbol, max(CAST(regularMarketTime AS DATE)) FROM remote.quote_snapshots "
+            "WHERE snapshot_date = ? GROUP BY symbol", [today]).fetchall()
+    except Exception:
+        return []
+    quoted = {s: d for s, d in rows if s in settings.PRIORITY_SYMBOLS and d is not None and d < today}
+    out = set()
+    for v in registry.values():
+        sid = v.get('series_id')
+        if v.get('source') != 'yahoo' or sid not in quoted or sid in already:
+            continue
+        last = pd.to_datetime(v.get('last_observation_date'), errors='coerce')
+        if pd.notna(last) and last.date() < quoted[sid]:
+            out.add(f"{sid} ({last:%Y-%m-%d}; quote has {quoted[sid]:%Y-%m-%d})")
+    return sorted(out)
+
+
 def health(store, registry):
     today = pd.Timestamp.now().normalize()
     per_source = {}
@@ -150,6 +175,7 @@ def health(store, registry):
                 d['examples'].append(f"{v.get('series_id')} ({last:%Y-%m-%d})")
             if src == 'yahoo' and v.get('series_id') in settings.PRIORITY_SYMBOLS:
                 stale_priority.append(f"{v.get('series_id')} ({last:%Y-%m-%d})")
+    stale_priority += _behind_quote(store, registry, {s.split(' ')[0] for s in stale_priority})
     for d in per_source.values():
         d['pct_stale'] = round(100 * d['stale'] / d['series'], 1) if d['series'] else 0.0
     try:

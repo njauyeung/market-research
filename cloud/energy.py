@@ -271,6 +271,12 @@ def update_eia(store, registry):
         try:
             df = _eia_series(route, since.strftime('%Y-%m-%d') if since is not None else FIRST_PULL_START,
                              keys, state)
+            # The /v2/seriesid/ route ignores `start` and returns the whole history
+            # (93,841 rows every night). Writing that over only the last 8 weeks
+            # duplicated everything older each run, so when the pull reaches back
+            # before `since`, replace the series outright.
+            if since is not None and len(df) and df['date'].min() < since:
+                since = None
             n = _write(store, sid, 'eia', df, since) if len(df) else 0
             last = df['date'].max() if len(df) else stored
             _reg_update(registry, uid, base, rows=n, last=last)

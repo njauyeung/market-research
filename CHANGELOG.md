@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-16
+
+**Symptom 1: dashboard and screeners one session behind, unflagged.** Daily run 49727193408 succeeded, but `reports/2026-12-16/` is built from the Dec 14 close: `dashboard_digest.json` `as_of_file` is 2026-12-14 (same as Dec 15), and the gainers/losers CSVs are identical to Dec 15's. In the log, SPY, QQQ, AAPL, MSFT and most listed names show `No new data` in the main pass (07:08 UTC) and again in the low-concurrency recheck (`6656 series flagged suspiciously stale`, 07:34 UTC; normally about 1,000). Only 905 Yahoo series got new bars, against about 6,500 on other nights. `health.json` still showed `stale_dashboard_symbols: []`.
+
+**Cause.** On Yahoo's side, as far as the evidence goes: its history (chart) endpoint had no Dec 15 daily bars at 2-2:30 am ET, while its quote endpoint did. The quote test at 08:16 UTC matched only 1,682 quotes to a stored bar of the same session, against about 6,900 on Dec 12 and Dec 15, so most quotes were already dated Dec 15. No code, package or schedule change between Dec 15 and Dec 16 touches the price update. The health check missed it because its daily rule only flags a series after 5 days.
+
+**Fix.** `cloud/research_data.py` `health()`: a dashboard symbol whose stored bars end before the session in tonight's Yahoo quote (`quote_snapshots`, written by the `quote_test` step just before) is now added to `stale_dashboard_symbols` as e.g. `SPY (2026-12-14; quote has 2026-12-15)`, so the commentary opens with a Data note. Only past sessions count, and any error leaves the list as before. The missing bars themselves fill on the next run (each fetch starts from the stored date). Checked with an in-memory simulation; to be confirmed by the next run.
+
+**Symptom 2: the `energy` table grows by about 93,000 rows a night.** `[db] copied energy` went 376,736 → 470,100 → 563,464 → 656,732 over the Dec 12-16 runs, and `[energy] eia` reports 93,841 rows every night, although it should re-pull only the last 8 weeks.
+
+**Cause.** The `/v2/seriesid/` route ignores `start` and returns each series' full history. `update_eia` deleted only the last 8 weeks before inserting it, so every older row was added again each night. The digest and seasonal charts were not visibly affected (they take the last value per date), but the table and the energy sync kept growing.
+
+**Fix.** `cloud/energy.py` `update_eia`: when the pull reaches back before the revision window, the series is replaced outright. This also removes the duplicates already stored, on the next run. If the API ever honors `start`, the 8-week replacement works as before. Checked with an in-memory simulation (3 runs of a full-history pull: 1,200 rows, 1,200 distinct dates). To be confirmed by the next run: `[db] copied energy` should show about 95,000 rows the night after.
+
+Files: `cloud/research_data.py`, `cloud/energy.py`.
+
 ## 2026-12-15
 
 **Symptom.** Every options run ends with the same tickers logging `Error or empty snapshot — 'option_type'` and saving nothing: CHTR, CLBK, FOXA, KMB, PMCB, REAX, RGEN, RIG, SMSI in runs 49471709077 (Dec 15) and 48936671811 (Dec 12), plus INVZ in an earlier run. These are optionable names (KMB, CHTR, FOXA, RIG), so their options snapshots and IV screener inputs go stale. Each one is also retried three times over its full chain.

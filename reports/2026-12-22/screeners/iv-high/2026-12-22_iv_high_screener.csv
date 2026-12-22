@@ -1,0 +1,4 @@
+date,ticker,price,iv_pct,expirations_used,nearest_expiry,days_to_expiry,avg_volume
+0,DSGN,8.83,380.32,2,2027-01-15,24,500826
+1,WSBC,30.91,119.9,2,2027-01-15,24,740616
+2,NMFC,6.24,83.4,3,2027-01-15,24,783834

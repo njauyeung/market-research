@@ -1,0 +1,259 @@
+{
+ "generated": "2026-12-23T08:08:15+00:00",
+ "stale_dashboard_symbols": [
+  "DIA (2026-12-21; quote has 2026-12-22)",
+  "GLD (2026-12-21; quote has 2026-12-22)",
+  "HYG (2026-12-21; quote has 2026-12-22)",
+  "IWM (2026-12-21; quote has 2026-12-22)",
+  "LQD (2026-12-21; quote has 2026-12-22)",
+  "QQQ (2026-12-21; quote has 2026-12-22)",
+  "RSP (2026-12-21; quote has 2026-12-22)",
+  "SPY (2026-12-21; quote has 2026-12-22)",
+  "TLT (2026-12-21; quote has 2026-12-22)",
+  "XLB (2026-12-21; quote has 2026-12-22)",
+  "XLC (2026-12-21; quote has 2026-12-22)",
+  "XLE (2026-12-21; quote has 2026-12-22)",
+  "XLF (2026-12-21; quote has 2026-12-22)",
+  "XLI (2026-12-21; quote has 2026-12-22)",
+  "XLK (2026-12-21; quote has 2026-12-22)",
+  "XLP (2026-12-21; quote has 2026-12-22)",
+  "XLRE (2026-12-21; quote has 2026-12-22)",
+  "XLU (2026-12-21; quote has 2026-12-22)",
+  "XLV (2026-12-21; quote has 2026-12-22)",
+  "XLY (2026-12-21; quote has 2026-12-22)",
+  "^VIX (2026-12-21; quote has 2026-12-22)",
+  "^VVIX (2026-12-21; quote has 2026-12-22)"
+ ],
+ "sources": {
+  "bls": {
+   "series": 4214,
+   "stale": 1263,
+   "never": 0,
+   "examples": [
+    "CUSR0000SEGD01 (2024-09-01)",
+    "CUSR0000SEMC04 (2026-10-01)",
+    "CUSR0000SS4501A (2022-03-01)",
+    "CUSR0000SS45031 (2000-05-01)",
+    "CUSR0000SS53022 (2019-12-01)",
+    "CUSR0000SSFV031A (2026-09-01)",
+    "CUUR0000SEGD01 (2024-09-01)",
+    "CUUR0000SEHP (2024-10-01)"
+   ],
+   "pct_stale": 30.0
+  },
+  "cftc": {
+   "series": 12,
+   "stale": 0,
+   "never": 0,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "cnbc": {
+   "series": 1,
+   "stale": 0,
+   "never": 0,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "eia": {
+   "series": 53,
+   "stale": 0,
+   "never": 0,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "fred": {
+   "series": 82,
+   "stale": 13,
+   "never": 0,
+   "examples": [
+    "AMTMNO (2026-10-01)",
+    "CCSA (2026-12-05)",
+    "COMREPUSQ159N (2026-04-01)",
+    "DPCERE1Q156NBEA (2026-07-01)",
+    "FEDTARMD (2026-01-01)",
+    "FEDTARRH (2026-01-01)",
+    "FEDTARRL (2026-01-01)",
+    "JTSJOL (2026-10-01)"
+   ],
+   "pct_stale": 15.9
+  },
+  "jodi": {
+   "series": 39,
+   "stale": 4,
+   "never": 0,
+   "examples": [
+    "JODI_RU_GASDIES (2021-12-01)",
+    "JODI_RU_GASOLINE (2021-12-01)",
+    "JODI_UA_GASDIES (2022-01-01)",
+    "JODI_UA_GASOLINE (2022-01-01)"
+   ],
+   "pct_stale": 10.3
+  },
+  "options_chain": {
+   "series": 3584,
+   "stale": 179,
+   "never": 0,
+   "examples": [
+    "ACA (2026-10-30)",
+    "ACH (2026-11-13)",
+    "ACHV (2026-12-09)",
+    "ACLX (2026-05-20)",
+    "ACVA (2026-10-26)",
+    "AMWD (2026-06-04)",
+    "ANY (2026-09-17)",
+    "APLS (2026-04-26)"
+   ],
+   "pct_stale": 5.0
+  },
+  "polymarket": {
+   "series": 13,
+   "stale": 2,
+   "never": 0,
+   "examples": [
+    "Bitcoin (2026-07-31)",
+    "Israel (2026-04-15)"
+   ],
+   "pct_stale": 15.4
+  },
+  "sec": {
+   "series": 5839,
+   "stale": 1162,
+   "never": 0,
+   "examples": [
+    "AAM (2025-11-07)",
+    "AATC (2022-11-16)",
+    "ABEV (2026-03-03)",
+    "ABIT (2026-05-14)",
+    "ABLZF (2024-02-23)",
+    "ACB (2025-06-18)",
+    "ACIU (2026-03-13)",
+    "ACLX (2026-02-26)"
+   ],
+   "pct_stale": 19.9
+  },
+  "sec_insider": {
+   "series": 751,
+   "stale": 751,
+   "never": 0,
+   "examples": [
+    "A (1970-01-01)",
+    "AA (1970-01-01)",
+    "AACG (1970-01-01)",
+    "AAL (1970-01-01)",
+    "AAME (1970-01-01)",
+    "AAMI (1970-01-01)",
+    "ALL-PI (1970-01-01)",
+    "AMD (1970-01-01)"
+   ],
+   "pct_stale": 100.0
+  },
+  "usas": {
+   "series": 21,
+   "stale": 0,
+   "never": 21,
+   "examples": [],
+   "pct_stale": 0.0
+  },
+  "usas_awards": {
+   "series": 12,
+   "stale": 12,
+   "never": 0,
+   "examples": [
+    "usas_awards_all (2026-05-02)",
+    "usas_awards_contracts_all (2026-05-02)",
+    "usas_awards_contracts_dhs (2026-05-01)",
+    "usas_awards_contracts_dod (2026-05-01)",
+    "usas_awards_contracts_doe (2026-05-01)",
+    "usas_awards_contracts_gsa (2026-05-02)",
+    "usas_awards_contracts_hhs (2026-05-01)",
+    "usas_awards_contracts_nasa (2026-05-01)"
+   ],
+   "pct_stale": 100.0
+  },
+  "yahoo": {
+   "series": 7950,
+   "stale": 940,
+   "never": 0,
+   "examples": [
+    "AAM (2026-02-04)",
+    "AATRL (2026-01-05)",
+    "ABQQ (2026-02-27)",
+    "ACA (2026-10-22)",
+    "ACHV (2026-12-08)",
+    "ACLX (2026-04-29)",
+    "ACVA (2026-10-16)",
+    "ADAD (2026-06-22)"
+   ],
+   "pct_stale": 11.8
+  }
+ },
+ "recent_runs": [
+  {
+   "run_id": "20261223T070017Z-daily-637cb9",
+   "job": "daily",
+   "started_at": "2026-12-23T07:00:17.600",
+   "finished_at": "2026-12-23T08:08:11.515",
+   "status": "ok",
+   "series_attempted": 14732,
+   "series_skipped_budget": 0,
+   "rows_added": 1390699,
+   "details": "{\"timings\": {\"update\": 3451.9, \"energy\": 72.2, \"repair\": 3.9, \"quote_test\": 25.5, \"screeners\": 486.0, \"dashboard\": 11.7, \"research_data\": 13.7}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 14513, \"throttled\": 12334, \"wait_seconds\": 11534.6, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 25.1, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 76, \"throttled\": 73, \"wait_seconds\": 897.9, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cftc\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 12.8, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cnbc\", \"requests\": 1, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 149, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"eia\", \"requests\": 53, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"jodi\", \"requests\": 6, \"throttled\": 2, \"wait_seconds\": 1.3, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": {\"tickers\": 0, \"holes\": 0}, \"energy\": {\"eia\": {\"series\": 53, \"rows\": 93894, \"errors\": {}}, \"jodi\": {\"series\": 35, \"rows\": 759, \"errors\": {}}, \"rows_synced\": 96753}}"
+  },
+  {
+   "run_id": "20261223T053233Z-options-9bdb50",
+   "job": "options",
+   "started_at": "2026-12-23T05:32:33.424",
+   "finished_at": "2026-12-23T06:59:33.656",
+   "status": "ok",
+   "series_attempted": 3584,
+   "series_skipped_budget": 0,
+   "rows_added": 732580,
+   "details": "{\"timings\": {\"update\": 5210.6}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 24245, \"throttled\": 23904, \"wait_seconds\": 156153.3, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": null, \"energy\": null}"
+  },
+  {
+   "run_id": "20261222T070018Z-daily-74be77",
+   "job": "daily",
+   "started_at": "2026-12-22T07:00:18.009",
+   "finished_at": "2026-12-22T07:48:39.158",
+   "status": "ok",
+   "series_attempted": 9088,
+   "series_skipped_budget": 0,
+   "rows_added": 1446649,
+   "details": "{\"timings\": {\"update\": 2367.9, \"energy\": 53.3, \"repair\": 5.1, \"quote_test\": 25.8, \"screeners\": 415.9, \"dashboard\": 10.4, \"research_data\": 12.7}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 8886, \"throttled\": 4186, \"wait_seconds\": 4354.3, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 25.5, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 76, \"throttled\": 74, \"wait_seconds\": 901.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cftc\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 23.8, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cnbc\", \"requests\": 1, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 149, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"eia\", \"requests\": 53, \"throttled\": 5, \"wait_seconds\": 0.8, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": {\"tickers_with_holes\": 11, \"tickers_done\": 11, \"tickers_left\": 0, \"sessions_missing\": 100, \"sessions_filled\": 0, \"rows_synced\": 0, \"fetch_errors\": 0, \"minutes\": 0.1}, \"energy\": {\"eia\": {\"series\": 53, \"rows\": 93894, \"errors\": {}}, \"jodi\": {\"skipped\": \"recent\"}, \"rows_synced\": 93894}}"
+  },
+  {
+   "run_id": "20261222T053223Z-options-abc6d7",
+   "job": "options",
+   "started_at": "2026-12-22T05:32:23.472",
+   "finished_at": "2026-12-22T06:59:23.301",
+   "status": "ok",
+   "series_attempted": 3584,
+   "series_skipped_budget": 0,
+   "rows_added": 733448,
+   "details": "{\"timings\": {\"update\": 5211.3}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 24250, \"throttled\": 23975, \"wait_seconds\": 155703.5, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": null, \"energy\": null}"
+  },
+  {
+   "run_id": "20261219T065952Z-daily-4bb3f9",
+   "job": "daily",
+   "started_at": "2026-12-19T06:59:52.835",
+   "finished_at": "2026-12-19T07:55:11.787",
+   "status": "ok",
+   "series_attempted": 9002,
+   "series_skipped_budget": 0,
+   "rows_added": 1432400,
+   "details": "{\"timings\": {\"update\": 2613.8, \"energy\": 64.9, \"repair\": 4.1, \"quote_test\": 26.1, \"screeners\": 568.8, \"dashboard\": 14.1, \"research_data\": 20.2}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 8808, \"throttled\": 1621, \"wait_seconds\": 1480.3, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"usa_spending\", \"requests\": 12, \"throttled\": 10, \"wait_seconds\": 25.1, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"fred\", \"requests\": 76, \"throttled\": 74, \"wait_seconds\": 925.6, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"cnbc\", \"requests\": 1, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"bls\", \"requests\": 149, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}, {\"service\": \"eia\", \"requests\": 53, \"throttled\": 0, \"wait_seconds\": 0.0, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": {\"tickers_with_holes\": 2, \"tickers_done\": 2, \"tickers_left\": 0, \"sessions_missing\": 7, \"sessions_filled\": 0, \"rows_synced\": 0, \"fetch_errors\": 0, \"minutes\": 0.1}, \"energy\": {\"eia\": {\"series\": 53, \"rows\": 93894, \"errors\": {}}, \"jodi\": {\"skipped\": \"recent\"}, \"rows_synced\": 93894}}"
+  },
+  {
+   "run_id": "20261219T053234Z-options-ae48e4",
+   "job": "options",
+   "started_at": "2026-12-19T05:32:34.042",
+   "finished_at": "2026-12-19T06:59:05.251",
+   "status": "ok",
+   "series_attempted": 3584,
+   "series_skipped_budget": 0,
+   "rows_added": 724201,
+   "details": "{\"timings\": {\"update\": 5181.4}, \"rate_limits\": [{\"service\": \"yahoo\", \"requests\": 24084, \"throttled\": 23284, \"wait_seconds\": 155255.1, \"rate_limit_hits\": 0, \"final_rate_scale\": 1.0}], \"errors\": [], \"repair\": null, \"energy\": null}"
+  }
+ ]
+}

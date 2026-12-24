@@ -1,0 +1,4 @@
+date,ticker,price,iv,expirations_used,high_15d,low_15d,atr_15d,atr_15d_3x,range_atr_ratio,range_bound_3x,avg_volume
+0,IMTX,6.37,140.23,3,7.3,5.97,0.3929,1.1788,3.38,False,1140706
+1,DSGN,8.76,318.56,2,10.72,8.26,0.7225,2.1676,3.4,False,518606
+2,WSBC,31.16,119.9,2,35.65,30.51,0.814,2.442,6.31,False,750736

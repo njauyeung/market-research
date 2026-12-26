@@ -1,0 +1,88 @@
+{
+  "run_id": "20261226T065758Z-daily-df45f7",
+  "status": "ok",
+  "minutes": 51.8,
+  "series_attempted": 9034,
+  "series_skipped_budget": 0,
+  "rows_added": 1159954,
+  "repair": {
+    "tickers_with_holes": 2,
+    "tickers_done": 2,
+    "tickers_left": 0,
+    "sessions_missing": 2,
+    "sessions_filled": 0,
+    "rows_synced": 0,
+    "fetch_errors": 0,
+    "minutes": 0.1
+  },
+  "energy": {
+    "eia": {
+      "series": 53,
+      "rows": 93947,
+      "errors": {}
+    },
+    "jodi": {
+      "skipped": "recent"
+    },
+    "rows_synced": 93947
+  },
+  "timings_s": {
+    "update": 2388.7,
+    "energy": 59.4,
+    "repair": 3.8,
+    "quote_test": 25.5,
+    "screeners": 593.3,
+    "dashboard": 13.6,
+    "research_data": 15.1
+  },
+  "rate_limits": [
+    {
+      "service": "yahoo",
+      "requests": 8820,
+      "throttled": 7442,
+      "wait_seconds": 10131.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "usa_spending",
+      "requests": 12,
+      "throttled": 9,
+      "wait_seconds": 22.2,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "fred",
+      "requests": 76,
+      "throttled": 74,
+      "wait_seconds": 931.1,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "cnbc",
+      "requests": 1,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "bls",
+      "requests": 149,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    },
+    {
+      "service": "eia",
+      "requests": 53,
+      "throttled": 0,
+      "wait_seconds": 0.0,
+      "rate_limit_hits": 0,
+      "final_rate_scale": 1.0
+    }
+  ]
+}

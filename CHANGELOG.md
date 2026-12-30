@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-30
+
+**Symptom.** In daily run 52687417934 the `energy` step took 1,006.5 s, against 53-94 s on every night from Dec 19 to Dec 29. There were no errors, and the run still finished in 77.9 min (well within budget). The step covers three things: EIA, JODI (refreshed tonight by the 6-day gate) and `store.sync()`, which also pushes the update step's changes to MotherDuck (`economic: replaced 4,240 series (1,291,652 rows)`). The Actions log is buffered, so every one of those lines is stamped 08:10:45 and the log can't show which part was slow. On Dec 23, the last JODI refresh, the step took 72 s.
+
+**Cause.** Unknown. It was either a slow JODI download (4-6 requests, each with a 180 s timeout) or a slow MotherDuck sync. I haven't guessed at a fix.
+
+**Change (observability only).** `cloud/energy.py` `run()` now times EIA, JODI and the sync separately. It stores the times as `energy.seconds` in `run_summary_daily.json` and prints them with `flush=True`. If the next run is slow too, this shows where the time goes.
+
+**Also seen, not fixed:** all 12 `usas_awards_*` series fail every night with `422 Client Error: Unprocessable Entity` from `api.usaspending.gov/api/v2/search/spending_by_award/` (`USASpendingData.get_awards`, `03. Automation/a1_backtest_data.py`). They have been 100% stale since 2026-05-01/02. The 422 response body isn't logged, and this session can reach neither the API nor its contract, so the rejected field is unknown. A likely suspect is a change to the request schema (for example `subawards` or one of the `fields`), but that is unconfirmed.
+
+Files: `cloud/energy.py`.
+
 ## 2026-12-16
 
 **Symptom 1: dashboard and screeners one session behind, unflagged.** Daily run 49727193408 succeeded, but `reports/2026-12-16/` is built from the Dec 14 close: `dashboard_digest.json` `as_of_file` is 2026-12-14 (same as Dec 15), and the gainers/losers CSVs are identical to Dec 15's. In the log, SPY, QQQ, AAPL, MSFT and most listed names show `No new data` in the main pass (07:08 UTC) and again in the low-concurrency recheck (`6656 series flagged suspiciously stale`, 07:34 UTC; normally about 1,000). Only 905 Yahoo series got new bars, against about 6,500 on other nights. `health.json` still showed `stale_dashboard_symbols: []`.

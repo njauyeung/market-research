@@ -370,8 +370,17 @@ def update_jodi(store, registry, force=False):
 
 def run(store, registry):
     _ensure_local(store)
-    summary = dict(eia=update_eia(store, registry), jodi=update_jodi(store, registry))
+    # the sync below also pushes the update step's changes, so time each part
+    # separately (the Actions log is buffered and can't show where time went)
+    secs, t = {}, time.monotonic()
+    summary = dict(eia=update_eia(store, registry))
+    secs['eia'], t = round(time.monotonic() - t, 1), time.monotonic()
+    summary['jodi'] = update_jodi(store, registry)
+    secs['jodi'], t = round(time.monotonic() - t, 1), time.monotonic()
     summary['rows_synced'] = store.sync()
+    secs['sync'] = round(time.monotonic() - t, 1)
+    summary['seconds'] = secs
+    print(f'[energy] seconds: {secs}', flush=True)
     return summary
 
 

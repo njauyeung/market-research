@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-31
+
+**Symptom.** The `energy` step took 1,787 s in daily run 52909170162. On Dec 19-29 it took 53-94 s, and on Dec 30 it took 1,006 s. The timing split added yesterday shows where the time went: `{'eia': 1785.8, 'jodi': 0.0, 'sync': 0.9}`, so all of it was the EIA pull. The `eia` limiter counted 70 requests, where every earlier night (Dec 23-30) counted 53, one per series. So 17 requests were retried. All 53 series still loaded (93,949 rows, 0 errors), and the run finished in 80.8 min.
+
+**Cause.** EIA's API (`api.eia.gov/v2/seriesid/`) has been slow since Dec 30: slow responses on Dec 30, then timeouts or 5xx errors with retries tonight. No code touching the EIA pull has changed since Dec 16. `_eia_get` retries silently, so the log can't show which error it was. It allows up to 4 attempts per series with a 60 s timeout and a back-off between attempts, and the pull had no time cap. If the API went fully unresponsive, the step could run for about 4 hours, which would push the daily job past its 300-min `timeout-minutes` before the screeners, dashboard and publish.
+
+**Fix.** In `cloud/energy.py`:
+- Every failed EIA attempt is now logged with its series and error (`[energy] eia <route>: attempt N failed: Timeout` or `HTTP 5xx: ...`, with keys scrubbed and flushed). The summary line and `energy.eia` in `run_summary_daily.json` now carry a `retries` count.
+- The EIA pull has a 45-min budget (`EIA_BUDGET_MIN`). Series it doesn't reach keep their stored data and registry entries, are counted in `energy.eia.skipped_budget`, and are tried again the next run.
+
+Checked offline with a simulation (fake EIA responses, 2 timeouts: 53/53 series, 2 retries logged; budget 0: all 53 skipped, none marked as errors). To be confirmed by the next run.
+
+Files: `cloud/energy.py`.
+
 ## 2026-12-30
 
 **Symptom.** In daily run 52687417934 the `energy` step took 1,006.5 s, against 53-94 s on every night from Dec 19 to Dec 29. There were no errors, and the run still finished in 77.9 min (well within budget). The step covers three things: EIA, JODI (refreshed tonight by the 6-day gate) and `store.sync()`, which also pushes the update step's changes to MotherDuck (`economic: replaced 4,240 series (1,291,652 rows)`). The Actions log is buffered, so every one of those lines is stamped 08:10:45 and the log can't show which part was slow. On Dec 23, the last JODI refresh, the step took 72 s.

@@ -42,6 +42,11 @@ JODI_URL = 'https://www.jodidata.org/_resources/files/downloads/oil-data/annual-
 JODI_URL_CURRENT = 'https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/{kind}/{kind}year{year}.csv'
 REVISION_WEEKS = 8
 FIRST_PULL_START = '2004-01-01'   # Cushing starts in 2004; 20+ years covers any 5-year comparison
+# Cap on the EIA pull. A healthy night takes about a minute; when the API is slow
+# or timing out, 4 attempts x 60 s per series could otherwise run for hours and
+# push the whole job past its 300-min limit. Series not reached keep their stored
+# data and are tried again next run.
+EIA_BUDGET_MIN = 45
 
 # (series_id, EIA route id, label, group, units)
 # IDs checked against eia.gov/dnav (weekly stocks, supply estimates, gas storage pages).
@@ -214,11 +219,15 @@ def _eia_get(route, params, keys, state):
             r = requests.get(EIA_URL.format(route=route), params={**params, 'api_key': key}, timeout=60)
         except requests.RequestException as e:
             last_err = f'{type(e).__name__}'
+            state['retries'] = state.get('retries', 0) + 1
+            print(f'[energy] eia {route}: attempt {attempt + 1} failed: {last_err}', flush=True)
             time.sleep(5 * (attempt + 1))
             continue
         if r.status_code == 200:
             return r.json()
         last_err = f'HTTP {r.status_code}: {_scrub(r.text, keys)}'
+        state['retries'] = state.get('retries', 0) + 1
+        print(f'[energy] eia {route}: attempt {attempt + 1} failed: {last_err[:200]}', flush=True)
         if r.status_code == 429:
             time.sleep(lim.penalize())
         elif r.status_code in (401, 403) and len(keys) > 1:
@@ -261,9 +270,15 @@ def update_eia(store, registry):
     if not keys:
         print('[energy] EIA_API_KEYS not set - skipping EIA')
         return dict(skipped='no EIA_API_KEYS')
-    state = dict(key=0)
-    out = dict(series=0, rows=0, errors={})
-    for sid, route, label, group, units in EIA_SERIES:
+    state = dict(key=0, retries=0)
+    out = dict(series=0, rows=0, errors={}, skipped_budget=0)
+    deadline = time.monotonic() + EIA_BUDGET_MIN * 60
+    for i, (sid, route, label, group, units) in enumerate(EIA_SERIES):
+        if time.monotonic() > deadline:
+            out['skipped_budget'] = len(EIA_SERIES) - i
+            print(f"[energy] eia: {EIA_BUDGET_MIN}-min budget used up, "
+                  f"{out['skipped_budget']} series left for the next run", flush=True)
+            break
         uid = f'eia_energy_{sid}'
         base = dict(series_id=sid, source='eia', label=label, group=group, units=units, route=route)
         stored = _stored_max(store, sid)
@@ -287,8 +302,9 @@ def update_eia(store, registry):
             out['errors'][sid] = msg
             _reg_update(registry, uid, base, rows=0, last=None, error=msg)
             print(f'[energy] eia {sid}: {msg}')
+    out['retries'] = state['retries']
     print(f"[energy] eia: {out['series']}/{len(EIA_SERIES)} series, {out['rows']:,} rows, "
-          f"{len(out['errors'])} errors")
+          f"{len(out['errors'])} errors, {out['retries']} retried requests", flush=True)
     return out
 
 
